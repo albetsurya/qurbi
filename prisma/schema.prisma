@@ -78,6 +78,7 @@ model Livestock {
   breeder     Breeder          @relation(fields: [breederId], references: [id])
   breederId   String
   orders      Order[]
+  orderItems  OrderItem[]
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
 
@@ -89,6 +90,7 @@ model User {
   phone     String   @unique
   name      String?
   email     String?
+  googleSubject String? @unique
   role      Role     @default(USER)
   orders    Order[]
   createdAt DateTime @default(now())
@@ -98,6 +100,17 @@ model User {
 model Order {
   id              String       @id @default(cuid())
   orderNumber     String       @unique
+  checkoutKey     String?      @unique
+  guestAccessHash String?
+  purpose         LivestockPurpose @default(QURBAN)
+  aqiqahDetails   Json?
+  participants    Json?
+  paymentPlan     PaymentPlan @default(FULL)
+  depositAmount   Decimal @default(0) @db.Decimal(14, 2)
+  amountPaid      Decimal @default(0) @db.Decimal(14, 2)
+  balanceDueAt    DateTime?
+  items           OrderItem[]
+  payments        Payment[]
   user            User?        @relation(fields: [userId], references: [id])
   userId          String?
   guestName       String
@@ -120,5 +133,46 @@ model Order {
   updatedAt       DateTime     @updatedAt
 
   @@index([guestPhone])
+  @@index([userId])
+  @@index([guestAccessHash])
   @@index([status])
+}
+
+
+enum PaymentPlan {
+  FULL
+  DEPOSIT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REVIEW
+  EXPIRED
+}
+
+model OrderItem {
+  id String @id @default(cuid())
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId String
+  livestock Livestock @relation(fields: [livestockId], references: [id])
+  livestockId String
+  name String
+  quantity Int
+  unitPrice Decimal @db.Decimal(14, 2)
+  @@index([orderId])
+}
+
+model Payment {
+  id String @id @default(cuid())
+  order Order @relation(fields: [orderId], references: [id])
+  orderId String
+  invoice String @unique
+  amount Decimal @db.Decimal(14, 2)
+  method String
+  status PaymentStatus @default(PENDING)
+  paymentUrl String?
+  createdAt DateTime @default(now())
+  paidAt DateTime?
+  @@index([orderId, status])
 }

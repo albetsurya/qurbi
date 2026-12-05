@@ -81,7 +81,7 @@ export default function AdminProdukPage() {
               aria-pressed={status === t.value}
               className={cn(
                 "btn-press h-9 flex-1 rounded-pill text-xs font-semibold transition-colors",
-                status === t.value ? "bg-primary text-white" : "bg-surface text-ink-muted shadow-subtle"
+                status === t.value ? "bg-primary text-on-primary" : "bg-surface text-ink-muted shadow-subtle"
               )}
             >
               {t.label}

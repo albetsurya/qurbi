@@ -6,6 +6,8 @@ import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { formatRupiah, formatDate, ORDER_STATUS_LABEL } from "@/lib/utils";
+import Link from "next/link";
+import { toast } from "sonner";
 import { useState } from "react";
 
 const NEXT_ACTION: Record<string, { label: string; next: string } | null> = {
@@ -13,7 +15,7 @@ const NEXT_ACTION: Record<string, { label: string; next: string } | null> = {
   PROCESSING: { label: "Kirim", next: "DELIVERING" },
   DELIVERING: { label: "Tandai Sampai", next: "DELIVERED" },
   DELIVERED: { label: "Selesaikan", next: "COMPLETED" },
-  PENDING: { label: "Batalkan", next: "CANCELLED" },
+  PENDING: null,
 };
 
 export default function AdminPesananPage() {
@@ -44,14 +46,15 @@ export default function AdminPesananPage() {
                 {ORDER_STATUS_LABEL[o.status]}
               </Badge>
             </div>
-            <p className="mt-1 text-sm">{o.livestock.name} × {o.id.slice(0, 4) /* qty via detail API jika perlu */}</p>
+            <p className="mt-1 text-sm">{o.items?.map(i=>`${i.name} × ${i.quantity}`).join(", ")||`${o.livestock.name} × ${o.quantity}`}</p><p className="mt-1 text-xs text-ink-muted">Dibayar: {formatRupiah(o.amountPaid)} · {o.purpose}</p>
             <p className="mt-1 text-xs text-ink-muted">{formatDate(o.createdAt)}</p>
             <div className="mt-3 flex items-center justify-between">
               <p className="font-heading text-h3 font-bold text-primary">{formatRupiah(o.totalAmount)}</p>
+              {!action&&<Link className="text-sm font-semibold text-primary" href={`/pesanan/${o.id}`}>Lihat detail →</Link>}
               {action && (
                 <Button size="sm" fullWidth={false} variant={o.status === "PENDING" ? "destructive" : "primary"}
                   disabled={updateStatus.isPending}
-                  onClick={() => updateStatus.mutate({ id: o.id, status: action.next })}>
+                  onClick={() => updateStatus.mutate({ id: o.id, status: action.next },{onError:e=>toast.error(e.message)})}>
                   {action.label}
                 </Button>
               )}

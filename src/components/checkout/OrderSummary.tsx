@@ -11,7 +11,7 @@ export default function OrderSummary({ items, totalPrice }: { items: CartItem[];
         {items.map((i) => (
           <li key={i.livestockId} className="flex items-center gap-3">
             <span className="relative h-12 w-12 overflow-hidden rounded-control bg-black/5">
-              <Image src={i.image || "https://picsum.photos/seed/cart/120/120"} alt={i.name} fill sizes="48px" className="object-cover" />
+              <Image src={i.image&&!i.image.includes("picsum.photos")?i.image:"/brand/qubi.svg"} alt={i.name} fill sizes="48px" className="object-cover" />
             </span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{i.name}</p>
@@ -23,7 +23,7 @@ export default function OrderSummary({ items, totalPrice }: { items: CartItem[];
       </ul>
       <hr className="my-3 border-black/5" />
       <div className="flex justify-between font-heading text-h3 font-bold">
-        <span>Total Bayar</span><span className="text-primary">{formatRupiah(totalPrice)}</span>
+        <span>Total pesanan</span><span className="text-primary">{formatRupiah(totalPrice)}</span>
       </div>
     </Card>
   );

@@ -4,7 +4,7 @@ export function buildNiatText(names: string[], orderNumber: string): string {
     "Bismillahirrahmanirrahim.\n\n" +
     "Ya Allah, qurban ini diniatkan untuk:\n" +
     names.map((n, i) => `${i + 1}. ${n}`).join("\n") +
-    `\n\nNomor pesanan: ${orderNumber} (QurbanKu).\n` +
+    `\n\nNomor pesanan: ${orderNumber} (Qurbi).\n` +
     "Taqabbalallahu minna wa minkum."
   );
 }
@@ -34,7 +34,7 @@ export function downloadCertificate(opts: { names: string[]; orderNumber: string
   ctx.fillStyle = "#FFFFFF";
   ctx.textAlign = "center";
   ctx.font = "700 52px Georgia, serif";
-  ctx.fillText("QurbanKu", W / 2, 130);
+  ctx.fillText("Qurbi", W / 2, 130);
   ctx.font = "400 28px Georgia, serif";
   ctx.fillStyle = "#D8F3DC";
   ctx.fillText("Qurban & Aqiqah Online", W / 2, 172);

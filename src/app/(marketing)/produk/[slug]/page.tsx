@@ -19,15 +19,15 @@ export default async function ProdukDetailPage({ params }: { params: Promise<{ s
   });
   if (!product || !product.isActive) notFound();
 
-  const images = Array.isArray(product.images) ? (product.images as string[]) : [];
+  const images = Array.isArray(product.images) ? (product.images as string[]).filter(url=>!url.includes("picsum.photos")) : [];
   const vaccines = Array.isArray(product.vaccines) ? (product.vaccines as { name: string; date: string }[]) : [];
 
   return (
-    <div className="pb-24">
+    <div className="container-app pb-28 pt-3 md:grid md:grid-cols-[1fr_1.05fr] md:items-start md:gap-8 md:pt-8">
       <TrackProductView productId={product.id} />
       <ProductImageCarousel images={images} name={product.name} />
 
-      <div className="container-app space-y-5 py-4">
+      <div className="min-w-0 space-y-5 py-4 md:py-0">
         <div className="space-y-2">
           <div className="flex flex-wrap gap-2">
             <Badge variant="primary">{product.type}</Badge>
@@ -104,11 +104,11 @@ export default async function ProdukDetailPage({ params }: { params: Promise<{ s
         <div className="grid gap-2 rounded-card bg-primary/5 p-4 text-xs leading-relaxed">
           <p className="flex items-start gap-2">
             <FontAwesomeIcon icon={faRotateLeft} className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-            <span><strong>Garansi diganti baru</strong> jika hewan sakit/mati sebelum Hari-H, tanpa biaya tambahan.</span>
+            <span><strong>Informasi layanan</strong> tanyakan kebijakan penggantian kepada admin sebelum pemesanan.</span>
           </p>
           <p className="flex items-start gap-2">
             <FontAwesomeIcon icon={faCamera} className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
-            <span><strong>Laporan foto & video penyembelihan</strong> dikirim ke WhatsApp kamu sebagai bukti distribusi.</span>
+            <span><strong>Dokumentasi pelaksanaan</strong> hubungi admin untuk informasi dokumentasi.</span>
           </p>
         </div>
       </div>
@@ -118,6 +118,7 @@ export default async function ProdukDetailPage({ params }: { params: Promise<{ s
         slug={product.slug}
         name={product.name}
         type={product.type}
+        purpose={product.purpose}
         price={Number(product.price)}
         image={images[0] ?? ""}
         weightKg={Number(product.weightKg)}

@@ -26,8 +26,7 @@ export default function AkunPage() {
           Login tanpa password menggunakan kode OTP yang dikirim ke WhatsApp kamu.
         </p>
         <div className="w-full max-w-xs space-y-2">
-          <Button onClick={() => void signIn("google", { callbackUrl: "/akun" })} variant="outline">Masuk dengan Google</Button>
-          <Button onClick={() => void signIn("whatsapp-otp")}>Masuk via WhatsApp OTP</Button>
+          <Button onClick={() => {window.location.href="/login"}}>Masuk / Daftar</Button>
         </div>
       </div>
     );
@@ -41,7 +40,7 @@ export default function AkunPage() {
     ...(isAdmin
       ? [{ href: "/admin/dashboard", label: "Panel Admin — Dashboard" }]
       : []),
-    { href: "/tentang", label: "Tentang QurbanKu" },
+    { href: "/tentang", label: "Tentang Qurbi" },
   ];
 
   return (
@@ -51,7 +50,7 @@ export default function AkunPage() {
           {(u.name ?? "Q")[0].toUpperCase()}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-heading text-h3 font-semibold">{u.name ?? "Jamaah QurbanKu"}</p>
+          <p className="truncate font-heading text-h3 font-semibold">{u.name ?? "Jamaah Qurbi"}</p>
           <p className="truncate text-xs text-ink-muted">{u.phone ?? u.email}</p>
         </div>
         {isAdmin && <Badge variant="verified">Admin</Badge>}
@@ -88,7 +87,7 @@ export default function AkunPage() {
 
       <div className="flex items-start gap-2 rounded-card bg-accent/10 p-3 text-xs text-ink-muted">
         <FontAwesomeIcon icon={faCircleInfo} className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        Kamu bisa checkout sebagai tamu tanpa login — pesanan tetap bisa dilacak di menu Pesanan.
+        Kamu bisa checkout sebagai tamu tanpa login — pantau pesanan di perangkat ini atau verifikasi nomor WhatsApp.
       </div>
 
       <Button variant="outline" onClick={() => void signOut({ callbackUrl: "/" })}>Keluar</Button>

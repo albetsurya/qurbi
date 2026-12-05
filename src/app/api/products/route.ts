@@ -32,8 +32,8 @@ export async function GET(req: NextRequest) {
         ? {
             purpose:
               purpose === "BOTH"
-                ? { in: [LivestockPurpose.BOTH, LivestockPurpose.QURBAN, LivestockPurpose.AQIQAH] }
-                : (purpose as LivestockPurpose),
+                ? LivestockPurpose.BOTH
+                : { in: [purpose as LivestockPurpose, LivestockPurpose.BOTH] },
           }
         : {}),
       ...(minPrice ? { price: { gte: minPrice } } : {}),

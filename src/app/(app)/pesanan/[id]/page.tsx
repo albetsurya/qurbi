@@ -4,6 +4,8 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCircleCheck, faClock, faCommentDots, faCopy, faDownload, faEye, faTruck, faUtensils, faHouse, faFlagCheckered, faCircleXmark, faVideo } from "@fortawesome/free-solid-svg-icons";
+import apiClient from "@/lib/axios-client";
+import { toast } from "sonner";
 import { useOrderDetail } from "@/lib/queries/orders";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -43,15 +45,21 @@ export default function PesananDetailPage({ params }: { params: Promise<{ id: st
   const { id } = use(params);
   const { data: order, isLoading, isFetching, refetch } = useOrderDetail(id);
 
-  useEffect(() => { document.title = "Detail Pesanan | QurbanKu"; }, []);
+  const [paying,setPaying]=useState(false);
+  useEffect(() => { document.title = "Detail Pesanan | Qurbi"; }, []);
 
   if (isLoading) return <p className="py-16 text-center text-sm text-ink-muted" role="status">Memuat detail pesanan...</p>;
-  if (!order) return <p className="py-16 text-center text-sm text-error">Pesanan tidak ditemukan.</p>;
+  if (!order) return <div className="container-app py-16 text-center"><p className="mb-3 text-sm text-ink-muted">Pesanan tidak ditemukan atau akses belum terverifikasi.</p><Link href="/login" className="font-bold text-primary">Masuk dengan WhatsApp →</Link></div>;
 
   const activeIndex = TIMELINE.findIndex((t) => t.status === order.status);
   const cancelled = order.status === "CANCELLED";
   const pending = order.status === "PENDING";
-  const { names: participantNames, cleanNotes } = parseParticipants(order.notes ?? null);
+  const legacy=parseParticipants(order.notes??null);
+  const participantNames=order.participants?.length?order.participants.map(p=>p.binOf?`${p.name} (${p.binOf})`:p.name):legacy.names;
+  const cleanNotes=legacy.cleanNotes;
+  const paid=Number(order.amountPaid??0),total=Number(order.totalAmount);
+  const currentPayment=order.payments?.find(p=>p.status==="PENDING"||p.status==="REVIEW");
+  const payRemaining=async()=>{setPaying(true);try{const r=await apiClient.post<{data:{paymentUrl:string}}>("/doku/create",{orderNumber:order.orderNumber,paymentMethod:order.paymentMethod});if(r.data.data.paymentUrl)window.location.assign(r.data.data.paymentUrl);else toast.error("Link pembayaran belum tersedia")}catch(e){toast.error(e instanceof Error?e.message:"Pembayaran belum tersedia")}finally{setPaying(false);void refetch()}};
   const livestockImages = Array.isArray(order.livestock.images) ? order.livestock.images : [];
   const showDocs = !cancelled && ["PAID", "PROCESSING", "DELIVERING", "DELIVERED", "COMPLETED"].includes(order.status);
   const adminWa = process.env.NEXT_PUBLIC_ADMIN_WA;
@@ -62,14 +70,16 @@ export default function PesananDetailPage({ params }: { params: Promise<{ id: st
         <div className="flex items-center justify-between">
           <p className="font-heading text-h3 font-bold">{order.orderNumber}</p>
           <Badge variant={cancelled ? "error" : order.status === "PENDING" ? "warning" : "success"}>
-            {ORDER_STATUS_LABEL[order.status]}
+            {pending&&paid>0?"DP diterima":ORDER_STATUS_LABEL[order.status]}
           </Badge>
         </div>
-        <p className="mt-1 text-sm">{order.livestock.name} × {order.quantity}</p>
+        <p className="mt-1 text-sm">{order.items?.map(i=>`${i.name} × ${i.quantity}`).join(", ")||`${order.livestock.name} × ${order.quantity}`}</p>
         <p className="mt-1 text-xs text-ink-muted">{formatDate(order.createdAt)}</p>
         <p className="mt-2 font-heading text-h2 font-bold text-primary">{formatRupiah(order.totalAmount)}</p>
       </div>
 
+      <section className="space-y-3 rounded-card bg-surface p-4"><h2 className="font-heading font-bold">Pembayaran</h2><div className="flex justify-between text-sm"><span>Sudah dibayar</span><strong>{formatRupiah(paid)}</strong></div><div className="h-2.5 rounded-full bg-accent"><div className="h-full rounded-full bg-primary" style={{width:`${Math.min(100,paid/total*100)}%`}}/></div><div className="flex justify-between text-sm"><span>Sisa pembayaran</span><strong className="text-primary">{formatRupiah(Math.max(0,total-paid))}</strong></div>{order.balanceDueAt&&pending&&<p className="text-xs text-ink-muted">Batas pelunasan {formatDate(order.balanceDueAt)}</p>}{order.payments?.map(p=><div key={p.id} className="flex justify-between gap-2 border-t border-primary/10 pt-2 text-xs"><span>{p.status==="PAID"?"Diterima":p.status==="REVIEW"?"Perlu konfirmasi admin":p.status==="EXPIRED"?"Kedaluwarsa":"Menunggu pembayaran"}</span><strong>{formatRupiah(p.amount)}</strong></div>)}</section>
+      {order.aqiqahDetails&&<section className="rounded-card bg-surface p-4 text-sm"><h2 className="mb-2 font-bold">Detail aqiqah</h2><p>Nama anak: {order.aqiqahDetails.childName}</p><p>Jadwal: {order.aqiqahDetails.eventDate}</p>{order.aqiqahDetails.portions&&<p>Porsi: {order.aqiqahDetails.portions}</p>}{order.aqiqahDetails.menuNotes&&<p>Permintaan menu: {order.aqiqahDetails.menuNotes}</p>}</section>}
       {!cancelled && (
         <ol aria-label="Progres pesanan" className="flex items-start rounded-card bg-surface px-2 py-4 shadow-subtle">
           {STEPPER.map((label, i) => {
@@ -82,7 +92,7 @@ export default function PesananDetailPage({ params }: { params: Promise<{ id: st
                   <span className={`h-0.5 flex-1 ${i === 0 ? "opacity-0" : done || isCurrent ? "bg-primary" : "bg-black/10 dark:bg-white/10"}`} />
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
-                      done ? "bg-primary text-white" : isCurrent ? "animate-dot-pulse bg-warning text-white" : "bg-black/10 text-ink-muted dark:bg-white/10"
+                      done ? "bg-primary text-on-primary" : isCurrent ? "animate-dot-pulse bg-warning text-white" : "bg-black/10 text-ink-muted dark:bg-white/10"
                     }`}
                   >
                     {done ? "✓" : i + 1}
@@ -113,7 +123,7 @@ export default function PesananDetailPage({ params }: { params: Promise<{ id: st
                 {i < TIMELINE.length - 1 && (
                   <span className={`absolute left-[15px] top-8 h-full w-0.5 ${isDone ? "bg-primary" : "bg-black/10"}`} aria-hidden="true" />
                 )}
-                <span className={`z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-pill ${isDone ? "bg-primary text-white" : "bg-black/5 text-ink-muted"} ${isCurrent ? "animate-dot-pulse" : ""}`}>
+                <span className={`z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-pill ${isDone ? "bg-primary text-on-primary" : "bg-black/5 text-ink-muted"} ${isCurrent ? "animate-dot-pulse" : ""}`}>
                   <FontAwesomeIcon icon={step.icon} className="h-3.5 w-3.5" />
                 </span>
                 <div className="pt-1">
@@ -154,7 +164,7 @@ export default function PesananDetailPage({ params }: { params: Promise<{ id: st
               </li>
             ))}
           </ol>
-          <NiatActions names={participantNames} orderNumber={order.orderNumber} date={formatDate(order.createdAt)} />
+          {order.status==="COMPLETED"&&<NiatActions names={participantNames} orderNumber={order.orderNumber} date={formatDate(order.createdAt)} />}
         </div>
       )}
 
@@ -197,16 +207,18 @@ export default function PesananDetailPage({ params }: { params: Promise<{ id: st
             </div>
           </div>
           <div className="flex gap-2">
-            {order.paymentUrl && (
-              <a href={order.paymentUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
+            {currentPayment?.paymentUrl && (
+              <a href={currentPayment.paymentUrl} target="_blank" rel="noopener noreferrer" className="flex-1">
                 <Button fullWidth={false} className="w-full">Bayar Sekarang</Button>
               </a>
             )}
+            {!currentPayment&&paid>0&&paid<total&&<Button fullWidth={false} className="flex-1" disabled={paying} onClick={()=>void payRemaining()}>{paying?"Menyiapkan...":"Lunasi sekarang"}</Button>}
+            {currentPayment&&!currentPayment.paymentUrl&&<p className="text-xs text-ink-muted">Link belum tersedia. Hubungi admin untuk konfirmasi tagihan.</p>}
             <Button
               variant="outline"
               fullWidth={false}
-              onClick={() => void refetch()}
-              disabled={isFetching}
+              onClick={async()=>{try{await apiClient.post("/doku/reconcile",{orderNumber:order.orderNumber});}catch(e){toast.error(e instanceof Error?e.message:"Belum dapat memeriksa pembayaran")}finally{void refetch()}}}
+              disabled={isFetching||paying}
             >
               {isFetching ? "Mengecek..." : "Cek Status"}
             </Button>
@@ -217,7 +229,7 @@ export default function PesananDetailPage({ params }: { params: Promise<{ id: st
 
       {adminWa && (
         <a
-          href={`https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Admin QurbanKu, saya ingin menanyakan status pesanan ${order.orderNumber}.`)}`}
+          href={`https://wa.me/${adminWa}?text=${encodeURIComponent(`Halo Admin Qurbi, saya ingin menanyakan status pesanan ${order.orderNumber}.`)}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat WhatsApp admin tentang pesanan ini"

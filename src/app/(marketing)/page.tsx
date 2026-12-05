@@ -1,107 +1,49 @@
 import Link from "next/link";
+import Image from "next/image";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import {
-  faArrowRight,
-  faHandHoldingDollar,
-  faShieldAlt,
-  faTruckFast,
-  faVideo,
-} from "@fortawesome/free-solid-svg-icons";
-import { Card } from "@/components/ui/card";
-
-const FEATURES = [
-  {
-    icon: faShieldAlt,
-    title: "Hewan Sehat & Terverifikasi",
-    description: "Setiap hewan diperiksa kesehatannya dan dicatat riwayat vaksinnya secara transparan.",
-  },
-  {
-    icon: faTruckFast,
-    title: "Diantar atau Ambil di Kandang",
-    description: "Pilih pengiriman ke lokasi, ambil sendiri, atau layanan sembelih & masak siap bawa.",
-  },
-  {
-    icon: faVideo,
-    title: "Pantau via Live CCTV",
-    description: "Cek kondisi hewan pilihanmu kapan saja lewat siaran langsung kandang.",
-  },
-] as const;
-
-const STEPS = [
-  { title: "1. Pilih Hewan", description: "Telusuri katalog kambing, domba, dan sapi sesuai budget." },
-  { title: "2. Checkout", description: "Bayar via VA bank, QRIS, e-wallet, atau kartu kredit." },
-  { title: "3. Pantau Pesanan", description: "Ikuti timeline pesanan sampai hewan tiba di lokasimu." },
-] as const;
+import { faArrowRight, faCalendarDays, faCircleCheck, faHeart, faLocationDot, faPeopleGroup, faWallet, faShieldHalved } from "@fortawesome/free-solid-svg-icons";
+import { depositEnabled } from "@/lib/payment-policy";
+import HomeProducts from "@/components/product/HomeProducts";
 
 export default function HomePage() {
   return (
-    <div className="space-y-8 pb-8">
-      <section className="container-app space-y-4 py-10 text-center">
-        <p className="text-xs font-bold uppercase tracking-widest text-secondary">
-          Qurban & Aqiqah Online
-        </p>
-        <h1 className="font-heading text-display font-bold text-primary">
-          Tunaikan Qurban dengan Mudah & Terpercaya
-        </h1>
-        <p className="mx-auto max-w-sm text-sm text-ink-muted">
-          Pilih hewan qurban terbaik dari peternak terverifikasi, bayar online, dan pantau
-          pengiriman sampai selesai.
-        </p>
-        <Link
-          href="/produk"
-          className="btn-press inline-flex h-12 items-center gap-2 rounded-control bg-accent px-6 font-heading font-semibold text-primary"
-        >
-          Pesan Kambing Sekarang
-          <FontAwesomeIcon icon={faArrowRight} className="h-4 w-4" />
-        </Link>
-        <div className="flex flex-wrap justify-center gap-2 pt-2 text-xs text-ink-muted">
-          <span className="rounded-pill bg-surface px-3 py-1 shadow-subtle">✓ Peternak terverifikasi</span>
-          <span className="rounded-pill bg-surface px-3 py-1 shadow-subtle">✓ Pembayaran aman via DOKU</span>
-          <span className="rounded-pill bg-surface px-3 py-1 shadow-subtle">✓ Bisa checkout tanpa akun</span>
+    <div className="container-app space-y-6 pb-8 pt-4 md:space-y-9 md:pt-8">
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[#DCE9CB] px-5 py-6 text-[#183E2D] md:px-10 md:py-10">
+        <div className="absolute -right-10 -bottom-24 -z-10 size-64 rounded-full bg-[#C5D9A6] md:size-96" />
+        <div className="absolute right-8 top-4 -z-10 size-14 rounded-full bg-[#F2CB65] opacity-70 md:right-32 md:size-24" />
+        <div className="relative z-10 w-[64%] max-w-lg">
+          <p className="mb-2 text-[11px] font-bold uppercase tracking-[.16em] md:text-xs">Assalamu'alaikum</p>
+          <h1 className="font-heading text-[clamp(1.65rem,5vw,3.5rem)] font-extrabold leading-[1.1] tracking-tight">Setiap niat baik, lebih dekat.</h1>
+          <p className="mt-3 text-xs leading-relaxed text-[#35543C] md:text-base">Qurban & aqiqah, lebih mudah direncanakan. Pilih layanan dan bayar sesuai kebutuhanmu.</p>
+          <Link href="/produk" className="btn-press mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#183E2D] px-4 text-xs font-bold text-white md:px-6 md:text-sm">Mulai niat baik <FontAwesomeIcon icon={faArrowRight} className="size-3"/></Link>
+        </div>
+        <Image src="/brand/qubi.svg" alt="Qubi, kambing kecil yang ramah" width={320} height={260} priority className="pointer-events-none absolute -bottom-1 -right-6 w-[47%] max-w-[360px] md:right-8 md:bottom-2"/>
+      </section>
+      <section aria-labelledby="services">
+        <div className="mb-3 flex items-center justify-between"><h2 id="services" className="section-title">Pilih layanan</h2><Link href="/produk" className="text-xs font-bold text-primary">Lihat katalog <span aria-hidden>→</span></Link></div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          {[
+            {href:"/produk?purpose=QURBAN", title:"Qurban", sub:"Untuk niat ibadahmu", icon:"goat" as const, tone:"bg-[#183E2D] text-white"},
+            {href:"/produk?purpose=AQIQAH", title:"Aqiqah", sub:"Sambut rasa syukur", icon:faHeart, tone:"bg-[#F2CB65] text-[#183E2D]"},
+            {href:"/produk?purpose=QURBAN&type=SAPI", title:"Patungan", sub:"Satu sapi, bersama", icon:faPeopleGroup, tone:"bg-[#E0EAD4] text-[#183E2D]"},
+            {href:"/tagihan", title:"DP & pelunasan", sub:"Rencanakan pembayaran", icon:faWallet, tone:"bg-[#F0E7D4] text-[#594025]"},
+          ] .map(s => <Link key={s.title} href={s.href} className={`btn-press relative flex min-h-[118px] flex-col justify-between overflow-hidden rounded-[22px] p-4 ${s.tone}`}>
+            {s.icon==="goat"?<Image src="/brand/qubi.svg" alt="" width={64} height={52} className="absolute -right-1 -top-1 w-20 rotate-6"/>:<FontAwesomeIcon icon={s.icon as typeof faHeart} className="size-6 opacity-85"/>}
+            <div className="relative mt-5"><h3 className="font-heading text-sm font-extrabold md:text-base">{s.title}</h3><p className="mt-0.5 text-[11px] opacity-85">{s.sub}</p></div>
+            <FontAwesomeIcon icon={faArrowRight} className="absolute right-3 bottom-3 size-3 opacity-70"/>
+          </Link>)}
         </div>
       </section>
-
-      <section className="container-app space-y-3">
-        <h2 className="font-heading text-h1 font-semibold">Kenapa QurbanKu?</h2>
-        {FEATURES.map((f) => (
-          <Card key={f.title} className="flex items-start gap-3">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-pill bg-primary/5">
-              <FontAwesomeIcon icon={f.icon} className="h-5 w-5 text-primary" />
-            </span>
-            <div>
-              <h3 className="font-heading text-h3 font-semibold">{f.title}</h3>
-              <p className="mt-1 text-sm text-ink-muted">{f.description}</p>
-            </div>
-          </Card>
-        ))}
+      <section className="flex items-center gap-3 rounded-[22px] border border-primary/10 bg-surface p-4 md:p-5">
+        <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#E8EDDE] text-[#183E2D]"><FontAwesomeIcon icon={faWallet} className="size-5"/></span>
+        <div className="min-w-0 flex-1"><h2 className="font-heading text-sm font-extrabold md:text-base">{depositEnabled()?"Pesan dulu, lunasi kemudian.":"Kelola pembayaran dengan mudah."}</h2><p className="mt-1 text-xs text-ink-muted">{depositEnabled()?"Pilih pembayaran penuh atau DP saat checkout.":"Pantau status pembayaran dan pelunasan pesananmu."}</p></div>
+        <Link href="/produk" aria-label="Pilih layanan dengan DP" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"><FontAwesomeIcon icon={faArrowRight} className="size-4"/></Link>
       </section>
-
-      <section className="container-app space-y-3">
-        <h2 className="font-heading text-h1 font-semibold">Cara Pesan</h2>
-        <ol className="grid gap-3">
-          {STEPS.map((s) => (
-            <li key={s.title} className="rounded-card bg-surface p-4 shadow-subtle">
-              <h3 className="font-heading text-h3 font-semibold text-primary">{s.title}</h3>
-              <p className="mt-1 text-sm text-ink-muted">{s.description}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <section className="container-app">
-        <div className="rounded-card bg-primary p-6 text-center text-white shadow-medium">
-          <FontAwesomeIcon icon={faHandHoldingDollar} className="h-8 w-8" />
-          <h2 className="mt-2 font-heading text-h2 font-bold">Siap Berqurban Tahun Ini?</h2>
-          <p className="mx-auto mt-1 max-w-xs text-sm text-white/80">
-            Stok hewan terbatas menjelang Idul Adha. Amankan pesananmu sekarang.
-          </p>
-          <Link
-            href="/produk"
-            className="btn-press mt-4 inline-flex h-12 items-center gap-2 rounded-control bg-white px-6 font-heading font-semibold text-primary"
-          >
-            Lihat Katalog
-            <FontAwesomeIcon icon={faArrowRight} className="h-4 w-4" />
-          </Link>
+      <HomeProducts />
+      <section className="rounded-[24px] bg-surface p-5">
+        <h2 className="section-title">Lebih tenang bersama Qurbi</h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {[[faShieldHalved,"Informasi transparan","Lihat spesifikasi dan asal peternak."],[faCalendarDays,"Rencana lebih fleksibel","Atur jadwal dan metode pembayaran."],[faLocationDot,"Pantau pesanan","Lihat status layanan hingga selesai."]].map(([icon,title,desc])=><div key={String(title)} className="flex items-start gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-xl bg-accent text-primary"><FontAwesomeIcon icon={icon as typeof faCircleCheck} className="size-4"/></span><div><p className="text-sm font-bold">{String(title)}</p><p className="mt-1 text-xs text-ink-muted">{String(desc)}</p></div></div>)}
         </div>
       </section>
     </div>

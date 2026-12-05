@@ -9,7 +9,7 @@ import { formatRupiah, formatWeight } from "@/lib/utils";
 
 export default function ProductGrid({ items }: { items: ProductListItem[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-3">
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">
       {items.map((p) => {
         const outOfStock = p.stock <= 0;
         const lowStock = !outOfStock && p.stock <= 5;
@@ -18,15 +18,15 @@ export default function ProductGrid({ items }: { items: ProductListItem[] }) {
           <TrackProductClick productId={p.id}>
           <Link
               href={`/produk/${p.slug}`}
-              aria-disabled={outOfStock}
+
               className="btn-press group block overflow-hidden rounded-card bg-surface shadow-subtle transition-shadow duration-200 hover:shadow-medium"
             >
               <div className="relative aspect-square overflow-hidden bg-black/5">
                 <Image
-                  src={p.images?.[0] || `https://picsum.photos/seed/${p.slug}/600/600`}
-                  alt={p.name}
+                  src={p.images?.find(url=>!url.includes("picsum.photos")) || "/brand/qubi.svg"}
+                  alt={p.images?.some(url=>!url.includes("picsum.photos"))?p.name:"Foto produk belum tersedia"}
                   fill
-                  sizes="50vw"
+                  sizes="(min-width: 768px) 25vw, 50vw"
                   className="object-cover transition-transform duration-300 group-hover:scale-105"
                 />
                 <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
@@ -51,7 +51,7 @@ export default function ProductGrid({ items }: { items: ProductListItem[] }) {
                   )}
                   {p.type === "SAPI" && !outOfStock && (
                     <Badge variant="primary" className="bg-surface/95 shadow-subtle backdrop-blur">
-                      Bisa patungan 1/7
+                      Patungan hingga 7 orang
                     </Badge>
                   )}
                 </div>
@@ -59,9 +59,9 @@ export default function ProductGrid({ items }: { items: ProductListItem[] }) {
               <div className="space-y-1 p-3">
                 <p className="truncate text-sm font-semibold">{p.name}</p>
                 <p className="text-xs text-ink-muted">
-                  {formatWeight(p.weightKg)} · {p.type}
+                  {formatWeight(p.weightKg)} · {p.purpose==="BOTH"?"Qurban / Aqiqah":p.purpose==="AQIQAH"?"Aqiqah":"Qurban"}
                 </p>
-                <p className="font-heading text-sm font-bold text-primary">{formatRupiah(p.price)}</p>
+                <p className="font-heading text-sm font-extrabold text-primary">{formatRupiah(p.price)}</p>
               </div>
             </Link>
           </TrackProductClick>

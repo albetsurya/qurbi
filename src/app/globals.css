@@ -5,13 +5,15 @@
 @theme {
   --font-heading: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 
-  --color-primary: #1b4332;
-  --color-secondary: #40916c;
-  --color-accent: #d8f3dc;
-  --color-background: #faf9f6;
+  --color-primary: #183e2d;
+  --color-secondary: #397d54;
+  --color-on-primary: #ffffff;
+  --color-honey: #f2cb65;
+  --color-accent: #e5eddb;
+  --color-background: #faf8ef;
   --color-surface: #ffffff;
-  --color-ink: #1f2937;
-  --color-ink-muted: #4b5563;
+  --color-ink: #25352d;
+  --color-ink-muted: #5d695f;
   --color-error: #dc2626;
   --color-success: #2d6a4f;
   --color-warning: #d97706;
@@ -21,8 +23,8 @@
   --text-h2: 1.25rem;
   --text-h3: 1.0625rem;
 
-  --radius-card: 1rem;
-  --radius-control: 0.75rem;
+  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
   --radius-pill: 9999px;
 
   --shadow-subtle: 0 1px 2px rgb(0 0 0 / 0.05);
@@ -40,9 +42,10 @@
 .dark {
   color-scheme: dark;
 
-  --color-primary: #74c69d;
+  --color-primary: #a5d2a0;
+  --color-on-primary: #183e2d;
   --color-secondary: #95d5b2;
-  --color-accent: #1b4332;
+  --color-accent: #183e2d;
   --color-background: #0f1513;
   --color-surface: #1a2420;
   --color-ink: #e9edea;
@@ -84,19 +87,19 @@
   }
 
   body {
-    @apply bg-[#e4e7e1] text-ink antialiased transition-colors duration-300 dark:bg-black;
+    @apply bg-background text-ink antialiased transition-colors duration-300;
   }
 }
 
 @utility container-app {
   margin-inline: auto;
   width: 100%;
-  max-width: 30rem;
+  max-width: 72rem;
   padding-inline: 1rem;
 }
 
 @utility max-w-app {
-  max-width: 30rem;
+  max-width: 72rem;
 }
 
 @utility safe-bottom {
@@ -110,3 +113,12 @@
     transform: scale(0.97);
   }
 }
+
+@layer base {
+  body { font-family: var(--font-jakarta), system-ui, sans-serif; }
+  :focus-visible { outline: 2px solid var(--color-secondary); outline-offset: 3px; }
+  button:not(:disabled), summary { cursor: pointer; }
+}
+.section-title { font-size: 1.125rem; font-weight: 800; letter-spacing: -.025em; }
+@media (min-width: 768px) { .section-title { font-size: 1.5rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }

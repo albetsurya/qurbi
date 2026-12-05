@@ -12,16 +12,16 @@ const jakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: {
-    default: "QurbanKu — Qurban & Aqiqah Online",
-    template: "%s | QurbanKu",
+    default: "Qurbi — Qurban & Aqiqah Online",
+    template: "%s | Qurbi",
   },
-  description: "Tunaikan Qurban dengan Mudah & Terpercaya. Pilih hewan, checkout, pantau pengiriman.",
+  description: "Setiap niat baik, lebih dekat. Layanan qurban dan aqiqah dengan pembayaran fleksibel.",
   manifest: "/manifest.json",
-  appleWebApp: { capable: true, statusBarStyle: "default", title: "QurbanKu" },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Qurbi" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1B4332",
+  themeColor: "#183E2D",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",

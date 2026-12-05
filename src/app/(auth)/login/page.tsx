@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { signIn } from "next-auth/react";
+import { signIn, getProviders } from "next-auth/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faSpinner } from "@fortawesome/free-solid-svg-icons";
 import { phoneSchema, type PhoneInput } from "@/lib/validators/auth";
@@ -16,6 +18,8 @@ import { Input } from "@/components/ui/input";
 export default function LoginPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [google,setGoogle]=useState(false);
+  useEffect(()=>{void getProviders().then(p=>setGoogle(Boolean(p?.google)))},[]);
   const { register, handleSubmit, formState: { errors } } = useForm<PhoneInput>({
     resolver: zodResolver(phoneSchema),
   });
@@ -34,12 +38,14 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-app flex-col justify-center gap-6 border-black/5 bg-background px-6 py-8 sm:border-x sm:shadow-float dark:border-white/10">
-      <div className="space-y-2 text-center">
-        <h1 className="font-heading text-display font-bold text-primary">QurbanKu</h1>
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 border-black/5 bg-background px-6 py-8  dark:border-white/10">
+      <Link href="/" className="text-xl font-extrabold tracking-tight text-primary">← qurbi.</Link>
+      <div className="relative overflow-hidden rounded-[28px] bg-[#DCE9CB] p-5 text-[#183E2D]">
+        <div className="w-[64%]"><p className="text-xs font-bold">Selamat datang</p><h1 className="mt-2 font-heading text-3xl font-extrabold tracking-tight">Masuk ke Qurbi.</h1><p className="mt-2 text-xs">Mulai niat baikmu bersama Qubi.</p></div><Image src="/brand/qubi.svg" alt="" width={180} height={147} className="absolute -bottom-2 -right-4 w-[47%]"/>
+      </div><div className="space-y-2 text-center">
         <p className="text-sm text-ink-muted">Masuk tanpa password — kode OTP dikirim ke WhatsApp kamu.</p>
       </div>
-      <div className="space-y-3">
+      {google&&<div className="space-y-3">
         <Button variant="outline" onClick={() => void signIn("google", { callbackUrl: "/akun" })}>
           <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
             <path fill="#4285F4" d="M23.5 12.3c0-.9-.1-1.5-.3-2.3H12v4.5h6.5c-.1 1.1-.8 2.7-2.4 3.8l-.1.7 3.5 2.7.2.1c2.2-2 3.6-5 3.6-9.5z" />
@@ -54,7 +60,7 @@ export default function LoginPage() {
           atau via WhatsApp
           <span className="h-px flex-1 bg-black/10 dark:bg-white/10" />
         </div>
-      </div>
+      </div>}
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <Input label="Nomor WhatsApp" placeholder="08xxxxxxxxxx" inputMode="tel"
           error={errors.phone?.message} {...register("phone")} />
@@ -70,7 +76,7 @@ export default function LoginPage() {
         </Button>
       </form>
       <p aria-live="polite" className="text-center text-xs text-ink-muted">
-        {loading ? "Menghubungi server WhatsApp, mohon tunggu..." : "Dengan melanjutkan, kamu menyetujui Syarat & Ketentuan QurbanKu."}
+        {loading ? "Menghubungi server WhatsApp, mohon tunggu..." : "Dengan melanjutkan, kamu menyetujui Syarat & Ketentuan Qurbi."}
       </p>
     </div>
   );

@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
 /**
- * Integrasi DOKU SNAP (server-side only).
+ * Integrasi DOKU Checkout (Non-SNAP) (server-side only).
  * Jangan pernah import file ini dari komponen client.
  */
 
@@ -78,7 +78,7 @@ function computeSignature(opts: {
   requestId: string;
   timestamp: string;
   requestTarget: string;
-  digest: string;
+  digest?: string;
   secretKey: string;
 }): string {
   const component = [
@@ -86,7 +86,7 @@ function computeSignature(opts: {
     `Request-Id:${opts.requestId}`,
     `Request-Timestamp:${opts.timestamp}`,
     `Request-Target:${opts.requestTarget}`,
-    `Digest:${opts.digest}`,
+    ...(opts.digest ? [`Digest:${opts.digest}`] : []),
   ].join("\n");
   const hmac = createHmac("sha256", opts.secretKey).update(component).digest("base64");
   return `HMACSHA256=${hmac}`;
@@ -102,13 +102,16 @@ export async function createDokuPayment(input: CreateDokuPaymentInput): Promise<
     order: {
       amount: input.amount,
       invoice_number: input.orderNumber,
-      callback_url: input.callbackUrl,
+      callback_url: input.successUrl ?? input.callbackUrl,
+      callback_url_cancel: input.failedUrl,
+      disable_retry_payment: true,
       line_items: input.items.map((i) => ({
         name: i.name,
         price: i.price,
         quantity: i.quantity,
       })),
     },
+    additional_info: { override_notification_url: input.callbackUrl },
     payment: {
       payment_method_types: [input.paymentMethod],
       payment_due_date: 1440,
@@ -140,11 +143,12 @@ export async function createDokuPayment(input: CreateDokuPaymentInput): Promise<
       Signature: signature,
     },
     body: rawBody,
+    signal: AbortSignal.timeout(15000),
   });
 
   const json = (await res.json()) as DokuPaymentResult;
   if (!res.ok) {
-    throw new Error(`DOKU error ${res.status}: ${JSON.stringify(json)}`);
+    throw new Error(`DOKU error ${res.status}`);
   }
   return json;
 }
@@ -174,4 +178,16 @@ export function verifyDokuWebhookSignature(
   } catch {
     return false;
   }
+}
+
+
+// DOKU Non-SNAP Check Status API: GET signature has no Digest component.
+export async function getDokuStatus(invoice:string){
+ const {clientId,secretKey,baseUrl}=dokuConfig();
+ const requestTarget="/orders/v1/status/"+encodeURIComponent(invoice);
+ const requestId=randomUUID(),timestamp=new Date().toISOString().replace(/\.\d{3}Z$/,"Z");
+ const signature=computeSignature({clientId,requestId,timestamp,requestTarget,secretKey});
+ const r=await fetch(baseUrl+requestTarget,{method:"GET",headers:{"Client-Id":clientId,"Request-Id":requestId,"Request-Timestamp":timestamp,Signature:signature},signal:AbortSignal.timeout(12000),cache:"no-store"});
+ if(!r.ok)throw new Error("Status DOKU belum dapat dikonfirmasi");
+ return r.json() as Promise<unknown>;
 }

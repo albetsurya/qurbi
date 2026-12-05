@@ -8,6 +8,8 @@ export interface CartItem {
   slug: string;
   name: string;
   type: string;
+  purpose?: "QURBAN"|"AQIQAH"|"BOTH";
+  stock?: number;
   price: number;
   image: string;
   weightKg: number;
@@ -39,7 +41,7 @@ export const useCart = create<CartState>()(
           const items = existing
             ? s.items.map((i) =>
                 i.livestockId === item.livestockId
-                  ? { ...i, quantity: Math.min(i.quantity + quantity, 99) }
+                  ? { ...i, quantity: Math.min(i.quantity + quantity, item.stock??10, 10) }
                   : i
               )
             : [...s.items, { ...item, quantity }];
@@ -53,7 +55,7 @@ export const useCart = create<CartState>()(
               ? s.items.filter((i) => i.livestockId !== livestockId)
               : s.items.map((i) =>
                   i.livestockId === livestockId
-                    ? { ...i, quantity: Math.min(quantity, 99) }
+                    ? { ...i, quantity: Math.min(quantity, i.stock??10, 10) }
                     : i
                 );
           return { items, totalPrice: calcTotal(items) };

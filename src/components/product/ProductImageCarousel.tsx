@@ -8,18 +8,18 @@ import { cn } from "@/lib/utils";
 
 export default function ProductImageCarousel({ images, name }: { images: string[]; name: string }) {
   const [index, setIndex] = useState(0);
-  const imgs = images.length > 0 ? images : [`https://picsum.photos/seed/${encodeURIComponent(name)}/800/800`];
+  const imgs = images.length > 0 ? images : ["/brand/qubi.svg"];
   const current = imgs[Math.min(index, imgs.length - 1)];
 
   return (
-    <div className="relative aspect-square w-full bg-black/5">
+    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[24px] bg-accent md:sticky md:top-20">
       <Image
         src={current}
-        alt={`Foto ${name} ${index + 1}`}
+        alt={images.length?`Foto ${name} ${index + 1}`:"Foto produk belum tersedia"}
         fill
         priority
         sizes="100vw"
-        className="object-cover"
+        className={images.length?"object-cover":"object-contain p-10"}
       />
 
       {imgs.length > 1 && (

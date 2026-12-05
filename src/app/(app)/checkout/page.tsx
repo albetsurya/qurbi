@@ -21,9 +21,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="container-app space-y-4 py-4">
-      <h1 className="font-heading text-h1 font-semibold">Checkout</h1>
-      <OrderSummary items={items} totalPrice={totalPrice} />
-      <CheckoutForm items={items} totalPrice={totalPrice} onSuccess={clearCart} />
+      <h1 className="section-title">Selesaikan pesanan</h1><p className="text-sm text-ink-muted">Lengkapi data layanan dan pilih cara bayar.</p><div className="grid gap-5 md:grid-cols-[1fr_22rem] items-start"><div className="md:order-2 md:sticky md:top-20"><OrderSummary items={items} totalPrice={totalPrice} /></div><CheckoutForm items={items} totalPrice={totalPrice} onSuccess={clearCart} /></div>
     </div>
   );
 }

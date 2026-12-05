@@ -27,16 +27,8 @@ function OtpForm() {
     if (code.length !== 6) { toast.error("Masukkan 6 digit kode OTP"); return; }
     setLoading(true);
     try {
-      const res = await fetch("/api/otp/verify", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone, code }),
-      });
-      const json = (await res.json()) as { success: boolean; error?: string };
-      if (!json.success) throw new Error(json.error);
-
-      const result = await signIn("whatsapp-otp", { phone, redirect: false });
-      if (result?.error) throw new Error("Sesi OTP kedaluwarsa, silakan login ulang");
+      const result = await signIn("whatsapp-otp", { phone, code, redirect: false });
+      if (result?.error) throw new Error("Kode OTP salah atau kedaluwarsa");
       toast.success("Berhasil masuk!");
       router.push("/akun");
     } catch (e) {
@@ -82,7 +74,7 @@ function OtpForm() {
             const json = (await res.json()) as { success: boolean; error?: string };
             if (!json.success) throw new Error(json.error ?? "Gagal mengirim ulang");
             toast.success("Kode baru terkirim via WhatsApp!");
-            setCooldown(30);
+            setCooldown(60);
           } catch (e) {
             toast.error(e instanceof Error ? e.message : "Gagal mengirim ulang OTP");
           } finally {
@@ -99,7 +91,7 @@ function OtpForm() {
 
 export default function OtpPage() {
   return (
-    <div className="mx-auto flex min-h-screen max-w-app flex-col justify-center gap-6 border-black/5 bg-background px-6 py-8 sm:border-x sm:shadow-float dark:border-white/10">
+    <div className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 border-black/5 bg-background px-6 py-8  dark:border-white/10">
       <div className="space-y-2 text-center">
         <h1 className="font-heading text-h1 font-bold">Masukkan Kode OTP</h1>
         <p className="text-sm text-ink-muted">Cek pesan WhatsApp kamu untuk kode verifikasi.</p>

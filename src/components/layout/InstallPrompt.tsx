@@ -47,7 +47,7 @@ export default function InstallPrompt() {
       <div className="flex items-center gap-3 rounded-card bg-primary p-3 text-white shadow-medium">
         <FontAwesomeIcon icon={faDownload} className="h-5 w-5 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">Install QurbanKu</p>
+          <p className="text-sm font-semibold">Install Qurbi</p>
           <p className="text-xs text-white/70">Akses lebih cepat dari home screen.</p>
         </div>
         <button

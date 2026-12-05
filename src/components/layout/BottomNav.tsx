@@ -3,25 +3,27 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faHouse, faPaw, faReceipt, faUser } from "@fortawesome/free-solid-svg-icons";
+import { faHouse, faBorderAll, faReceipt, faWallet, faUser } from "@fortawesome/free-solid-svg-icons";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/", label: "Beranda", icon: faHouse },
-  { href: "/produk", label: "Katalog", icon: faPaw },
+  { href: "/produk", label: "Jelajah", icon: faBorderAll },
   { href: "/pesanan", label: "Pesanan", icon: faReceipt },
+  { href: "/tagihan", label: "Tagihan", icon: faWallet },
   { href: "/akun", label: "Akun", icon: faUser },
 ] as const;
 
 export default function BottomNav() {
   const pathname = usePathname();
 
+  if (pathname.startsWith("/admin") || pathname.startsWith("/produk/") || ["/checkout","/keranjang"].includes(pathname)) return null;
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-app border-t border-black/5 bg-surface/95 shadow-float backdrop-blur-md safe-bottom dark:border-white/10"
+      className="fixed inset-x-0 bottom-0 z-40 mx-auto w-full max-w-[36rem] border-t border-primary/10 bg-surface/95 backdrop-blur-md safe-bottom md:hidden"
     >
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-5">
         {NAV_ITEMS.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (

@@ -1,55 +1,56 @@
-# QurbanKu — Qurban & Aqiqah Online
+# Qurbi — Qurban & Aqiqah
 
-Aplikasi web mobile-first (PWA) untuk pemesanan hewan qurban/aqiqah: katalog, keranjang,
-checkout dengan DOKU (VA, QRIS, e-wallet, kartu kredit), login OTP via WhatsApp, pelacakan
-pesanan, panel admin, dan dukungan offline.
+PWA mobile-first untuk memilih hewan, memesan Qurban atau Aqiqah, mencatat peserta
+patungan satu ekor sapi, membayar melalui DOKU Checkout (Non-SNAP), dan melacak pesanan.
+Maskot Qubi dan antarmuka hijau/krim menjadi identitas visual aplikasi.
 
-## Tech Stack
+## Pengembangan
 
-- Next.js 15 (App Router) + React 19 + TypeScript
-- Tailwind CSS v4 (design token di `src/app/globals.css`)
-- Prisma + PostgreSQL (Neon)
-- NextAuth v5 (JWT + Credentials provider OTP WhatsApp)
-- Upstash Redis (penyimpanan OTP)
-- TanStack Query, Zustand, react-hook-form + zod
-- DOKU SNAP (pembayaran), Serwist (service worker PWA)
+Next.js 15, React 19, TypeScript, Tailwind CSS 4, Prisma/PostgreSQL, Auth.js,
+Upstash Redis, TanStack Query, Zustand, Zod dan Serwist.
 
-## Setup Lokal
-
-```bash
-npm install
-cp .env.example .env   # isi semua variabel
-npm run db:push        # prisma db push
-npm run db:seed        # data dummy + akun admin
-npm run dev            # http://localhost:3000
+```sh
+npm ci
+cp .env.example .env
+# Isi kredensial database pengembangan dan layanan sandbox.
+npm run db:migrate
+npm run dev
 ```
 
-Akun admin hasil seed: nomor `081234567890` (role ADMIN). Login memakai kode OTP —
-tanpa gateway WhatsApp, kode OTP muncul sebagai `devCode` di respons `/api/otp/send`
-(lihat Network tab browser) dan tercatat di console server.
+Opsional, hanya di database pengembangan: `QURBI_ALLOW_DEMO_SEED=true npm run db:seed`.
+Seed berisi data contoh, bukan penawaran asli. Tidak ada OTP yang ditampilkan di
+respons API atau log; gateway WhatsApp harus dikonfigurasi. Google login memerlukan
+kredensial Google OAuth. Role admin harus ditetapkan oleh operator berwenang.
 
-## Environment Variables
+```sh
+npm run typecheck
+npm test
+npm run build
+```
 
-| Variabel | Keterangan |
-|---|---|
-| `DATABASE_URL` / `DIRECT_URL` | Koneksi PostgreSQL (Neon) |
-| `NEXTAUTH_URL` / `NEXTAUTH_SECRET` | URL app & secret NextAuth |
-| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Redis untuk OTP |
-| `DOKU_CLIENT_ID` / `DOKU_SECRET_KEY` / `DOKU_BASE_URL` | Integrasi DOKU |
-| `WHATSAPP_API_URL` / `WHATSAPP_TOKEN` | Gateway WhatsApp (opsional di dev) |
-| `APP_URL` | URL publik app (callback DOKU) |
+## Migrasi dan peluncuran
 
-## Deploy ke Vercel
+- Untuk database kosong, jalankan `prisma migrate deploy`.
+- Untuk database lama yang dibuat dengan `db push`, cadangkan data dan bandingkan
+  skema aktual dengan migrasi baseline sebelum menandainya sebagai sudah diterapkan
+  melalui `prisma migrate resolve --applied 20261019000000_baseline`. Jangan lakukan
+  ini tanpa memverifikasi kesetaraan skema. Uji migrasi di salinan staging dahulu.
+- Checkout menggunakan harga dan stok dari database, serta ledger per invoice.
+  Pesanan lama yang tidak memiliki ledger harus direkonsiliasi secara manual.
+- DOKU: konfigurasi callback `/api/doku/webhook`, domain HTTPS, dan kredensial sandbox.
+  Uji pembayaran sukses, callback duplikat, kedaluwarsa, akses pesanan, dan status
+  invoice. Status ambigu dapat diperiksa lewat tombol cek status; jangan membuat
+  invoice baru tanpa rekonsiliasi.
+- DP 30% disiapkan tetapi dinonaktifkan secara default dengan
+  `QURBI_DEPOSIT_ENABLED=false`. Aktifkan hanya sesudah validasi sandbox, aturan
+  pelunasan dan pembatalan/refund disepakati. DP yang sudah diterima tidak otomatis
+  dikembalikan atau membebaskan stok. Belum tersedia refund otomatis.
+- Patungan sapi mencatat sampai tujuh peserta per satu ekor, bukan pembayaran
+  individual dari banyak pembeli. Permintaan porsi/menu Aqiqah merupakan catatan
+  untuk konfirmasi admin, bukan harga katering otomatis.
+- Masukkan foto produk asli, data peternak dan kontak resmi sebelum peluncuran.
+- PWA tidak mengirim ulang checkout otomatis saat offline. Transaksi dan data
+  pribadi memerlukan koneksi aktif.
 
-1. Push repo ke GitHub, import di Vercel.
-2. Isi semua environment variables.
-3. Deploy, lalu jalankan migrasi & seed terhadap DB production:
-   `npx prisma db push` dan `npx prisma db seed` (dengan env production).
-4. Set callback URL DOKU: `https://<domain>/api/doku/webhook`.
-
-## Catatan
-
-- Foto produk default memakai `picsum.photos` (sudah di-allow di `next.config.ts`).
-  Untuk host gambar lain, tambahkan ke `images.remotePatterns`.
-- Webhook DOKU memverifikasi signature sebelum mengubah status order.
-# qurbi
+CI memeriksa tipe, validasi skema, unit test dan build; ini tidak menggantikan
+pengujian end-to-end terhadap database, Redis, WhatsApp, dan DOKU sandbox.

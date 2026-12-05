@@ -10,14 +10,14 @@ export default async function AdminDashboardPage() {
     prisma.livestock.count({ where: { isActive: true } }),
     prisma.order.count({ where: { status: "PENDING" } }),
     prisma.order.count({ where: { status: { in: ["PAID", "PROCESSING", "DELIVERING"] } } }),
-    prisma.order.aggregate({ _sum: { totalAmount: true }, where: { status: { notIn: ["PENDING", "CANCELLED"] } } }),
+    prisma.order.aggregate({ _sum: { amountPaid: true } }),
   ]);
 
   const stats = [
     { label: "Produk Aktif", value: String(totalProducts) },
     { label: "Menunggu Bayar", value: String(pendingOrders) },
     { label: "Sedang Diproses", value: String(paidOrders) },
-    { label: "Total Pendapatan", value: formatRupiah(Number(revenue._sum.totalAmount ?? 0)) },
+    { label: "Pembayaran diterima", value: formatRupiah(Number(revenue._sum.amountPaid ?? 0)) },
   ];
 
   // Analitik produk — best-effort, tidak boleh merusak dashboard
@@ -34,11 +34,11 @@ export default async function AdminDashboardPage() {
       getTotalEvents("click"),
       getTopProducts("view", 5),
       getTopProducts("click", 5),
-      prisma.order.groupBy({
+      prisma.orderItem.groupBy({
         by: ["livestockId"],
-        where: { status: { notIn: ["PENDING", "CANCELLED"] } },
-        _count: { livestockId: true },
-        orderBy: { _count: { livestockId: "desc" } },
+        where: { order: { status: { notIn: ["PENDING", "CANCELLED"] } } },
+        _sum: { quantity: true },
+        orderBy: { _sum: { quantity: "desc" } },
         take: 5,
       }),
     ]);
@@ -56,7 +56,7 @@ export default async function AdminDashboardPage() {
       totalClicks,
       topViews: (topViews ?? []).map((t) => ({ name: names.get(t.productId) ?? "Produk dihapus", count: t.count })),
       topClicks: (topClicks ?? []).map((t) => ({ name: names.get(t.productId) ?? "Produk dihapus", count: t.count })),
-      bestSellers: ordered.map((o) => ({ name: names.get(o.livestockId) ?? "Produk dihapus", count: o._count.livestockId })),
+      bestSellers: ordered.map((o) => ({ name: names.get(o.livestockId) ?? "Produk dihapus", count: o._sum.quantity??0 })),
     };
   } catch {
     analytics = null;
@@ -64,7 +64,7 @@ export default async function AdminDashboardPage() {
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {stats.map((s) => (
           <Card key={s.label}>
             <p className="text-xs text-ink-muted">{s.label}</p>
@@ -100,7 +100,7 @@ export default async function AdminDashboardPage() {
             </div>
             <TopList title="Paling banyak dilihat" rows={analytics.topViews} unit="lihat" />
             <TopList title="Paling banyak diklik" rows={analytics.topClicks} unit="klik" />
-            <TopList title="Terlaris (pesanan)" rows={analytics.bestSellers} unit="pesanan" />
+            <TopList title="Terlaris (unit tercatat)" rows={analytics.bestSellers} unit="ekor" />
           </div>
         )}
       </section>

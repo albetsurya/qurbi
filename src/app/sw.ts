@@ -1,8 +1,7 @@
 /// <reference lib="webworker" />
 
-import { defaultCache } from "@serwist/next/worker";
 import type { PrecacheEntry, SerwistGlobalConfig } from "serwist";
-import { ExpirationPlugin, NetworkFirst, Serwist, StaleWhileRevalidate } from "serwist";
+import { ExpirationPlugin, NetworkFirst, NetworkOnly, Serwist, StaleWhileRevalidate } from "serwist";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -18,10 +17,12 @@ const serwist = new Serwist({
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
+  fallbacks: { entries: [{url:"/offline",matcher:({request})=>request.mode==="navigate"}] },
   runtimeCaching: [
+    { matcher: ({url,request}) => url.origin===self.location.origin && (url.pathname.startsWith("/api/") || /^\/(akun|pesanan|tagihan|checkout|admin|login|otp|keranjang)(\/|$)/.test(url.pathname) || request.headers.has("RSC")), handler: new NetworkOnly() },
     {
-      matcher: ({ request }) => request.mode === "navigate",
-      handler: new NetworkFirst({ cacheName: "pages", networkTimeoutSeconds: 4 }),
+      matcher: ({ request,url }) => request.mode === "navigate" && url.origin===self.location.origin && (url.pathname==="/" || url.pathname==="/produk" || url.pathname==="/tentang"),
+      handler: new NetworkFirst({ cacheName: "qurbi-public-pages-v2", networkTimeoutSeconds: 4 }),
     },
     // Foto hewan qurban: tampil instan dari cache, diperbarui di background.
     // Penting saat sinyal lemah di lapangan/kandang.
@@ -37,8 +38,10 @@ const serwist = new Serwist({
         ],
       }),
     },
-    ...defaultCache,
+
   ],
 });
 
 serwist.addEventListeners();
+
+self.addEventListener("activate",event=>{(event as ExtendableEvent).waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k==="pages"||k==="apis"||k.startsWith("next-data")||k.startsWith("rsc")).map(k=>caches.delete(k)))));});

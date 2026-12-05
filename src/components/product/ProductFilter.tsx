@@ -41,8 +41,8 @@ export default function ProductFilter({
 
   return (
     <div className="space-y-3">
-      <div className="flex items-center gap-2">
-        <div className="flex flex-1 gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter jenis hewan">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 basis-full sm:basis-0 sm:flex-1 gap-2 overflow-x-auto pb-1" role="group" aria-label="Filter jenis hewan">
           {TYPES.map((t) => (
             <button
               key={t.label}
@@ -50,9 +50,9 @@ export default function ProductFilter({
               onClick={() => update({ type: t.value })}
               aria-pressed={filters.type === t.value}
               className={cn(
-                "btn-press inline-flex h-9 shrink-0 items-center gap-1.5 rounded-pill px-4 text-xs font-semibold",
+                "btn-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-pill px-4 text-xs font-semibold",
                 filters.type === t.value
-                  ? "bg-primary text-white"
+                  ? "bg-primary text-on-primary"
                   : "bg-surface text-ink-muted shadow-subtle"
               )}
             >
@@ -65,7 +65,7 @@ export default function ProductFilter({
           aria-label="Urutkan"
           value={filters.sort}
           onChange={(e) => update({ sort: e.target.value as ProductFilters["sort"] })}
-          className="h-9 shrink-0 rounded-pill bg-surface px-3 text-xs font-semibold text-ink shadow-subtle focus:outline-none"
+          className="h-11 shrink-0 rounded-pill bg-surface px-3 text-xs font-semibold text-ink shadow-subtle focus:outline-none"
         >
           {SORTS.map((s) => (
             <option key={s.value} value={s.value}>
@@ -77,7 +77,7 @@ export default function ProductFilter({
 
       <details className="rounded-card bg-surface p-3 shadow-subtle">
         <summary className="cursor-pointer text-sm font-semibold">Filter Lanjutan</summary>
-        <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="mt-3 grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
           <label className="text-xs font-medium">
             Tujuan
             <select

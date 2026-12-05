@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { Card } from "@/components/ui/card";
 
-export const metadata: Metadata = { title: "Tentang QurbanKu" };
+export const metadata: Metadata = { title: "Tentang Qurbi" };
 
 export default function TentangPage() {
   return (
     <div className="container-app space-y-4 py-6">
-      <h1 className="font-heading text-h1 font-semibold">Tentang QurbanKu</h1>
+      <h1 className="font-heading text-h1 font-semibold">Tentang Qurbi</h1>
       <Card>
         <h2 className="font-heading text-h3 font-semibold">Misi Kami</h2>
         <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-          QurbanKu menghubungkan jamaah dengan peternak terverifikasi agar ibadah qurban dan
+          Qurbi menghubungkan jamaah dengan peternak terverifikasi agar ibadah qurban dan
           aqiqah menjadi mudah, amanah, dan transparan — dari memilih hewan hingga tiba di
           lokasi.
         </p>

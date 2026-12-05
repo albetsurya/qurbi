@@ -3,12 +3,13 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 async function main() {
+  if (process.env.NODE_ENV === "production" || process.env.QURBI_ALLOW_DEMO_SEED !== "true") throw new Error("Seed demo hanya boleh digunakan pada database pengembangan.");
   const admin = await prisma.user.upsert({
     where: { phone: "081234567890" },
     update: { role: "ADMIN" },
     create: {
       phone: "081234567890",
-      name: "Admin QurbanKu",
+      name: "Admin Qurbi",
       email: "admin@qurbanku.id",
       role: "ADMIN",
     },
@@ -22,7 +23,7 @@ async function main() {
       id: "breeder-ternak-makmur",
       name: "Ternak Makmur Farm",
       location: "Bogor, Jawa Barat",
-      isVerified: true,
+      isVerified: false,
       rating: 4.9,
       reviewCount: 132,
     },
@@ -35,7 +36,7 @@ async function main() {
       id: "breeder-barokah",
       name: "Kandang Barokah",
       location: "Cianjur, Jawa Barat",
-      isVerified: true,
+      isVerified: false,
       rating: 4.7,
       reviewCount: 89,
     },
@@ -54,16 +55,12 @@ async function main() {
       stock: 8,
       description:
         "Kambing Jawa sehat, gemuk, dan terawat. Cocok untuk qurban maupun aqiqah. Sudah melalui pemeriksaan kesehatan hewan.",
-      images: [
-        "https://picsum.photos/seed/kambing-jawa-1/800/800",
-        "https://picsum.photos/seed/kambing-jawa-2/800/800",
-        "https://picsum.photos/seed/kambing-jawa-3/800/800",
-      ],
+      images: [],
       vaccines: [
         { name: "Enterotoxemia", date: "2026-05-10" },
         { name: "Antraks", date: "2026-06-01" },
       ],
-      isVerified: true,
+      isVerified: false,
       breederId: ternakMakmur.id,
     },
     {
@@ -77,12 +74,9 @@ async function main() {
       gender: "JANTAN" as const,
       stock: 5,
       description: "Domba Garut asli dengan bulu tebal dan postur ideal. Termasuk jasa sembelih syar'i.",
-      images: [
-        "https://picsum.photos/seed/domba-garut-1/800/800",
-        "https://picsum.photos/seed/domba-garut-2/800/800",
-      ],
+      images: [],
       vaccines: [{ name: "Enterotoxemia", date: "2026-05-20" }],
-      isVerified: true,
+      isVerified: false,
       breederId: barokah.id,
     },
     {
@@ -97,16 +91,12 @@ async function main() {
       stock: 3,
       description:
         "Sapi Limousin premium bobot 350kg. Bisa patungan 1/7 (seperangkat). Termasuk dokumen kesehatan lengkap.",
-      images: [
-        "https://picsum.photos/seed/sapi-limosin-1/800/800",
-        "https://picsum.photos/seed/sapi-limosin-2/800/800",
-        "https://picsum.photos/seed/sapi-limosin-3/800/800",
-      ],
+      images: [],
       vaccines: [
         { name: "FMD (PMK)", date: "2026-04-15" },
         { name: "Antraks", date: "2026-05-01" },
       ],
-      isVerified: true,
+      isVerified: false,
       breederId: ternakMakmur.id,
     },
     {
@@ -120,10 +110,7 @@ async function main() {
       gender: "JANTAN" as const,
       stock: 6,
       description: "Kambing Etawa jantan, badan besar dan tenang. Favorit untuk aqiqah anak.",
-      images: [
-        "https://picsum.photos/seed/kambing-etawa-1/800/800",
-        "https://picsum.photos/seed/kambing-etawa-2/800/800",
-      ],
+      images: [],
       vaccines: [{ name: "Enterotoxemia", date: "2026-06-10" }],
       isVerified: false,
       breederId: barokah.id,
@@ -139,9 +126,9 @@ async function main() {
       gender: "JANTAN" as const,
       stock: 2,
       description: "Sapi Simental super besar. Hidup jinak, kondisi gemuk, siap qurban.",
-      images: ["https://picsum.photos/seed/sapi-simental-1/800/800"],
+      images: [],
       vaccines: [{ name: "FMD (PMK)", date: "2026-04-20" }],
-      isVerified: true,
+      isVerified: false,
       breederId: barokah.id,
     },
     {
@@ -155,7 +142,7 @@ async function main() {
       gender: "JANTAN" as const,
       stock: 10,
       description: "Domba Texel daging tebal, pertumbuhan cepat. Stok melimpah untuk aqiqah.",
-      images: ["https://picsum.photos/seed/domba-texel-1/800/800"],
+      images: [],
       vaccines: [],
       isVerified: false,
       breederId: ternakMakmur.id,

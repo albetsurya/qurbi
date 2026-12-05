@@ -22,7 +22,7 @@ export default function CartFab() {
         <Link
           href="/keranjang"
           aria-label={`Buka keranjang, ${count} item`}
-          className="btn-press pointer-events-auto relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-float transition-transform duration-200 hover:scale-105 active:scale-95"
+          className="btn-press pointer-events-auto relative flex h-14 w-14 items-center justify-center rounded-full bg-primary text-on-primary shadow-float transition-transform duration-200 hover:scale-105 active:scale-95"
         >
           <FontAwesomeIcon icon={faCartShopping} className="h-5 w-5" />
           <span

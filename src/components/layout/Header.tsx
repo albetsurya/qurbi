@@ -21,7 +21,7 @@ export default function Header({ back = false }: { back?: boolean }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-black/5 bg-background/90 backdrop-blur transition-colors duration-300 dark:border-white/10">
-      <div className="container-app flex h-14 items-center gap-1">
+      <div className="container-app flex h-16 items-center gap-1">
         {back && (
           <button
             type="button"
@@ -32,10 +32,12 @@ export default function Header({ back = false }: { back?: boolean }) {
             <FontAwesomeIcon icon={faArrowLeft} className="h-4 w-4" />
           </button>
         )}
-        <Link href="/" className="font-heading text-lg font-bold text-primary">
-          Qurban<span className="text-secondary">Ku</span>
+        <Link href="/" className="font-heading text-[27px] font-extrabold tracking-[-.06em] text-primary">
+          qurbi<span className="text-[#C59A38]">.</span>
         </Link>
-        <div className="flex-1" />
+        <nav className="ml-7 hidden gap-6 text-sm font-semibold md:flex" aria-label="Navigasi desktop">
+          <Link href="/produk?purpose=QURBAN">Qurban</Link><Link href="/produk?purpose=AQIQAH">Aqiqah</Link><Link href="/pesanan">Pesanan</Link><Link href="/tagihan">Tagihan</Link><Link href="/akun">Akun</Link>
+        </nav><div className="flex-1" />
         <ThemeToggle />
         <Link
           href="/keranjang"

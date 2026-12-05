@@ -1,180 +1,85 @@
 import { NextRequest, NextResponse } from "next/server";
 import { nanoid } from "nanoid";
+import { Prisma, OrderStatus } from "@prisma/client";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 import { checkoutSchema } from "@/lib/validators/checkout";
-import { createDokuPayment, getDokuVaChannel } from "@/lib/doku";
-import { sendOrderNotification } from "@/lib/whatsapp";
-
-export async function POST(req: NextRequest) {
-  try {
-    const body = await req.json();
-    const parsed = checkoutSchema.safeParse(body);
-    if (!parsed.success) {
-      return NextResponse.json({ success: false, error: parsed.error.issues[0]?.message ?? "Data checkout tidak valid" }, { status: 400 });
-    }
-    const input = parsed.data;
-    const session = await auth();
-
-    // Hitung ulang harga di server — jangan percaya client
-    const livestock = await prisma.livestock.findMany({
-      where: { id: { in: input.items.map((i) => i.livestockId) } },
-    });
-    if (livestock.length !== input.items.length) {
-      return NextResponse.json({ success: false, error: "Ada produk yang tidak ditemukan" }, { status: 400 });
-    }
-    let total = 0;
-    for (const item of input.items) {
-      const l = livestock.find((x) => x.id === item.livestockId)!;
-      if (l.stock < item.quantity) {
-        return NextResponse.json({ success: false, error: `Stok ${l.name} tidak mencukupi` }, { status: 400 });
-      }
-      total += Number(l.price) * item.quantity;
-    }
-
-    const orderNumber = `QBK-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}-${nanoid(6).toUpperCase()}`;
-
-    // Guest checkout → shadow account
-    let userId: string | undefined;
-    if (session?.user?.id) {
-      userId = session.user.id;
-    } else {
-      const shadow = await prisma.user.upsert({
-        where: { phone: input.guestPhone },
-        update: {},
-        create: { phone: input.guestPhone, name: input.guestName, email: input.guestEmail },
-      });
-      userId = shadow.id;
-    }
-
-    const mainItem = input.items[0];
-    // Nama pequrban patungan disimpan menyatu di notes (tanpa migrasi DB).
-    const participantNames = (input.participants ?? [])
-      .map((p) => {
-        const name = p.name.trim();
-        const binOf = p.binOf?.trim();
-        return binOf ? `${name} bin ${binOf}` : name;
-      })
-      .filter(Boolean);
-    const mergedNotes = [
-      input.notes?.trim() || null,
-      participantNames.length > 0
-        ? `Shohibul qurban (${participantNames.length} orang): ${participantNames.join(", ")}`
-        : null,
-    ]
-      .filter(Boolean)
-      .join("\n\n") || null;
-    const order = await prisma.$transaction(async (tx) => {
-      for (const item of input.items) {
-        const current = await tx.livestock.findUnique({
-          where: { id: item.livestockId },
-          select: { stock: true, name: true },
-        });
-        if (!current || current.stock < item.quantity) {
-          throw new Error(`Stok ${current?.name ?? "hewan"} tidak mencukupi`);
-        }
-        await tx.livestock.update({
-          where: { id: item.livestockId },
-          data: { stock: { decrement: item.quantity } },
-        });
-      }
-
-      const o = await tx.order.create({
-        data: {
-          orderNumber, userId,
-          guestName: input.guestName, guestPhone: input.guestPhone, guestEmail: input.guestEmail,
-          livestockId: mainItem.livestockId, quantity: mainItem.quantity,
-          totalAmount: total, status: "PENDING",
-          deliveryType: input.deliveryType,
-          deliveryAddress: input.deliveryAddress ?? null,
-          deliveryDate: input.deliveryDate ? new Date(input.deliveryDate) : null,
-          notes: mergedNotes,
-          paymentMethod: input.paymentMethod,
-        },
-      });
-      return o;
-    });
-
-    // Buat pembayaran DOKU (server-side only)
-    const channel = getDokuVaChannel(input.paymentMethod);
-    let paymentUrl: string | undefined;
-    if (channel) {
-      try {
-        const doku = await createDokuPayment({
-          orderNumber,
-          amount: total,
-          paymentMethod: channel,
-          customer: { name: input.guestName, email: input.guestEmail || undefined, phone: input.guestPhone },
-          items: input.items.map((it) => {
-            const l = livestock.find((x) => x.id === it.livestockId);
-            return {
-              name: l?.name ?? "Hewan Qurban",
-              price: Number(l?.price ?? 0),
-              quantity: it.quantity,
-            };
-          }),
-          callbackUrl: `${process.env.APP_URL}/api/doku/webhook`,
-          successUrl: `${process.env.APP_URL}/pesanan/${order.id}`,
-          failedUrl: `${process.env.APP_URL}/pesanan/${order.id}`,
-        });
-        paymentUrl = doku.response?.payment?.payment_url ?? doku.response?.payment?.url;
-        await prisma.order.update({
-          where: { id: order.id },
-          data: { paymentRef: doku.message?.[0], paymentUrl },
-        });
-      } catch (e) {
-        console.error("DOKU create payment failed:", e);
-        // Order tetap ada, admin bisa kirim ulang link pembayaran
-      }
-    }
-
-    await sendOrderNotification(
-      input.guestPhone,
-      `QurbanKu: Pesanan ${orderNumber} berhasil dibuat senilai Rp${total.toLocaleString("id-ID")}. Selesaikan pembayaran sebelum 24 jam.`
-    );
-
-    return NextResponse.json({ success: true, data: { id: order.id, orderNumber, paymentUrl } }, { status: 201 });
-  } catch (e) {
-    console.error(e);
-    return NextResponse.json({ success: false, error: "Gagal membuat pesanan" }, { status: 500 });
+import { depositEnabled, paymentAmounts } from "@/lib/payment-policy";
+import { GUEST_COOKIE, guestToken, newGuestToken, hashGuest, ownershipFilter } from "@/lib/order-access";
+import { startPayment } from "@/lib/order-payment";
+const noCache = {"Cache-Control":"private, no-store"};
+const include = {livestock:{select:{name:true,images:true,type:true}},items:true,payments:true} as const;
+class CheckoutError extends Error {}
+export async function POST(req:NextRequest) {
+ try {
+  const parsed = checkoutSchema.safeParse(await req.json());
+  if(!parsed.success) return NextResponse.json({success:false,error:parsed.error.issues[0]?.message},{status:400});
+  const input=parsed.data;
+  if(input.paymentPlan==="DEPOSIT"&&!depositEnabled()) return NextResponse.json({success:false,error:"DP belum diaktifkan oleh admin."},{status:400});
+  const session=await auth();
+  const token=guestToken(req);
+  if(!session?.user&&!token)return NextResponse.json({success:false,error:"Sesi checkout belum siap. Muat ulang halaman."},{status:428});
+  const checkoutKey=input.checkoutKey;
+  const orderNumber=`QBI-${new Date().toISOString().slice(0,10).replace(/-/g,"")}-${nanoid(8).toUpperCase()}`;
+  const owner=ownershipFilter(session,token);
+  if(checkoutKey){
+   const existing=await prisma.order.findFirst({where:{checkoutKey,...owner}});
+   if(existing) return NextResponse.json({success:true,data:{id:existing.id,orderNumber:existing.orderNumber}},{headers:noCache});
   }
+  const ids=input.items.map(i=>i.livestockId);
+  const result=await prisma.$transaction(async tx=>{
+   const rows=await tx.livestock.findMany({where:{id:{in:ids},isActive:true}});
+   if(rows.length!==ids.length) throw new CheckoutError("Produk tidak tersedia");
+   const lineItems=input.items.map(item=>{
+    const animal=rows.find(r=>r.id===item.livestockId)!;
+    if(animal.purpose!=="BOTH"&&animal.purpose!==input.purpose) throw new CheckoutError(`${animal.name} tidak tersedia untuk layanan ini`);
+    if(input.purpose==="AQIQAH"&&animal.type==="SAPI") throw new CheckoutError("Pilih kambing atau domba untuk paket aqiqah");
+    return {livestockId:animal.id,name:animal.name,quantity:item.quantity,unitPrice:animal.price};
+   });
+   if(input.participants?.length &&(input.purpose!=="QURBAN"||lineItems.length!==1||rows[0].type!=="SAPI"||lineItems[0].quantity!==1)) throw new CheckoutError("Patungan hanya untuk satu sapi qurban");
+   const total=lineItems.reduce((sum,it)=>sum.plus(it.unitPrice.mul(it.quantity)),new Prisma.Decimal(0));
+   const amounts=paymentAmounts(Number(total),input.paymentPlan);
+   if(input.paymentPlan==="DEPOSIT"&&amounts.remaining<=0) throw new CheckoutError("Nominal DP tidak valid");
+   const now=new Date();
+   const eventDate=input.purpose==="AQIQAH"?input.aqiqahDetails?.eventDate:input.deliveryDate;
+   const requestedDate=eventDate?new Date(eventDate+"T00:00:00+07:00"):undefined;
+   if(requestedDate&&(!Number.isFinite(requestedDate.getTime())||requestedDate.getTime()<now.getTime()+86400000)) throw new CheckoutError("Pilih jadwal minimal dua hari ke depan");
+   const dueAt=input.paymentPlan==="DEPOSIT"?new Date(Math.min(now.getTime()+30*86400000, (requestedDate?.getTime()??Infinity)-86400000)):null;
+   // Conditional UPDATE ensures stock can never go below zero even under concurrent requests.
+   for(const i of [...lineItems].sort((a,b)=>a.livestockId.localeCompare(b.livestockId))){
+    const stock=await tx.livestock.updateMany({where:{id:i.livestockId,isActive:true,stock:{gte:i.quantity},price:i.unitPrice},data:{stock:{decrement:i.quantity}}});
+    if(stock.count!==1) throw new CheckoutError(`Stok atau harga ${i.name} berubah, silakan periksa katalog`);
+   }
+   return tx.order.create({data:{
+    orderNumber,checkoutKey,userId:session?.user?.id,guestAccessHash:session?.user?null:hashGuest(token!),
+    guestName:input.guestName,guestPhone:input.guestPhone,guestEmail:input.guestEmail||null,
+    livestockId:lineItems[0].livestockId,quantity:lineItems[0].quantity,totalAmount:total,
+    purpose:input.purpose,aqiqahDetails:input.aqiqahDetails??undefined,participants:input.participants??[],
+    paymentPlan:input.paymentPlan,depositAmount:input.paymentPlan==="DEPOSIT"?amounts.dueNow:0,balanceDueAt:dueAt,
+    deliveryType:input.deliveryType,deliveryAddress:input.deliveryAddress,deliveryDate:requestedDate,notes:input.notes,
+    paymentMethod:input.paymentMethod,
+    items:{create:lineItems},payments:{create:{invoice:orderNumber+"-01",amount:amounts.dueNow,method:input.paymentMethod}}
+   },include:{payments:true}});
+  });
+  let paymentUrl:string|undefined;
+  try{paymentUrl=await startPayment(result,result.payments[0]);}catch{await prisma.payment.updateMany({where:{id:result.payments[0].id,status:"PENDING",paymentUrl:null},data:{status:"REVIEW"}});}
+  const response=NextResponse.json({success:true,data:{id:result.id,orderNumber,paymentUrl}},{status:201,headers:noCache});
+  if(!session?.user) response.cookies.set(GUEST_COOKIE,token!,{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"lax",path:"/",maxAge:60*60*24*90});
+  return response;
+ }catch(e){
+  if(e instanceof CheckoutError)return NextResponse.json({success:false,error:e.message},{status:409});
+  if(e instanceof Prisma.PrismaClientKnownRequestError&&e.code==="P2002")return NextResponse.json({success:false,error:"Pesanan sudah diproses. Periksa Pesanan."},{status:409});
+  return NextResponse.json({success:false,error:"Gagal membuat pesanan"},{status:500});
+ }
 }
-
-export async function GET(req: NextRequest) {
-  try {
-    const { searchParams } = req.nextUrl;
-    const isAdmin = searchParams.get("admin") === "true";
-    const status = searchParams.get("status");
-    const phone = searchParams.get("phone");
-    const session = await auth();
-
-    if (isAdmin) {
-      if (session?.user?.role !== "ADMIN") {
-        return NextResponse.json({ success: false, error: "Akses ditolak" }, { status: 403 });
-      }
-      const rows = await prisma.order.findMany({
-        where: status ? { status: status as "PENDING" } : {},
-        orderBy: { createdAt: "desc" }, take: 100,
-        include: { livestock: { select: { name: true, images: true, type: true } } },
-      });
-      return NextResponse.json({ success: true, data: serialize(rows) });
-    }
-
-    if (!phone) {
-      return NextResponse.json({ success: false, error: "Parameter phone wajib diisi" }, { status: 400 });
-    }
-    const rows = await prisma.order.findMany({
-      where: { guestPhone: phone },
-      orderBy: { createdAt: "desc" }, take: 50,
-      include: { livestock: { select: { name: true, images: true, type: true } } },
-    });
-    return NextResponse.json({ success: true, data: serialize(rows) });
-  } catch (e) {
-    console.error(e);
-    return NextResponse.json({ success: false, error: "Gagal memuat pesanan" }, { status: 500 });
-  }
-}
-
-function serialize(rows: Array<Record<string, unknown>>) {
-  return rows.map((o) => ({ ...o, totalAmount: String(o.totalAmount) }));
+export async function GET(req:NextRequest) {
+ try{
+  const session=await auth();
+  const admin=req.nextUrl.searchParams.get("admin")==="true";
+  if(admin&&session?.user?.role!=="ADMIN")return NextResponse.json({success:false,error:"Akses ditolak"},{status:403,headers:noCache});
+  const status=req.nextUrl.searchParams.get("status");
+  if(status&&!Object.values(OrderStatus).includes(status as OrderStatus))return NextResponse.json({success:false,error:"Status tidak valid"},{status:400});
+  const rows=await prisma.order.findMany({where:{...(admin?{}:ownershipFilter(session,guestToken(req))),...(status?{status:status as OrderStatus}:{})},orderBy:{createdAt:"desc"},take:admin?100:50,include});
+  return NextResponse.json({success:true,data:rows.map(({guestAccessHash,checkoutKey,...row})=>row)},{headers:noCache});
+ }catch{return NextResponse.json({success:false,error:"Gagal memuat pesanan"},{status:500,headers:noCache});}
 }

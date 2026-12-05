@@ -4,7 +4,7 @@ async function sendMessage(phone: string, message: string): Promise<void> {
   const url = process.env.WHATSAPP_API_URL;
   if (!url) {
     // Mode dev: hanya log ke console supaya alur bisa diuji tanpa gateway.
-    console.log(`[WA:dev] → ${phone}: ${message}`);
+    if(process.env.NODE_ENV !== "development") throw new Error("Gateway WhatsApp belum dikonfigurasi");
     return;
   }
   const token = process.env.WHATSAPP_TOKEN;
@@ -15,16 +15,17 @@ async function sendMessage(phone: string, message: string): Promise<void> {
       ...(token ? { Authorization: token } : {}),
     },
     body: JSON.stringify({ phone, message }),
+    signal: AbortSignal.timeout(10000),
   });
   if (!res.ok) {
-    console.error(`[WA] gagal mengirim ke ${phone}:`, res.status, await res.text());
+    throw new Error("Gateway WhatsApp gagal mengirim pesan");
   }
 }
 
 export async function sendOtp(phone: string, code: string): Promise<void> {
   await sendMessage(
     phone,
-    `QurbanKu: Kode OTP kamu adalah *${code}*. Berlaku 5 menit. Jangan berikan kode ini ke siapa pun.`
+    `Qurbi: Kode OTP kamu adalah *${code}*. Berlaku 5 menit. Jangan berikan kode ini ke siapa pun.`
   );
 }
 
