@@ -12,3 +12,7 @@ public/sw.js.map
 public/swe-worker-*.js
 .vercel
 qurbanku/
+
+.open-next/
+.wrangler/
+.dev.vars

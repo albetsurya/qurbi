@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
@@ -93,6 +94,8 @@ model User {
   googleSubject String? @unique
   role      Role     @default(USER)
   orders    Order[]
+  merchant Merchant?
+  merchantOrders MerchantOrder[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -175,4 +178,102 @@ model Payment {
   createdAt DateTime @default(now())
   paidAt DateTime?
   @@index([orderId, status])
+}
+
+// SaaS data is deliberately separate from the legacy single-store ledger.
+model Merchant {
+  id String @id @default(cuid())
+  slug String @unique
+  name String
+  ownerId String @unique
+  owner User @relation(fields: [ownerId], references: [id])
+  description String @default("")
+  whatsapp String
+  bankName String
+  bankAccount String
+  bankHolder String
+  depositPercent Int @default(30)
+  depositEnabled Boolean @default(true)
+  plan String @default("TRIAL")
+  activeUntil DateTime
+  suspended Boolean @default(false)
+  createdAt DateTime @default(now())
+  products MerchantProduct[]
+  orders MerchantOrder[]
+  subscriptions MerchantSubscription[]
+}
+model MerchantProduct {
+  id String @id @default(cuid())
+  merchantId String
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  name String
+  description String @default("")
+  purpose LivestockPurpose
+  type LivestockType
+  price Int
+  stock Int
+  active Boolean @default(true)
+  imageUrl String?
+  createdAt DateTime @default(now())
+  orders MerchantOrder[]
+  @@unique([merchantId,id])
+  @@index([merchantId,active])
+}
+model MerchantOrder {
+  id String @id @default(cuid())
+  merchantId String
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  productId String
+  product MerchantProduct @relation(fields: [merchantId,productId], references: [merchantId,id])
+  customerId String
+  customer User @relation(fields: [customerId], references: [id])
+  checkoutKey String
+  customerName String
+  phone String
+  productName String
+  qty Int
+  unitPrice Int
+  total Int
+  paid Int @default(0)
+  deposit Int
+  purpose LivestockPurpose
+  schedule DateTime
+  notes String @default("")
+  status OrderStatus @default(PENDING)
+  createdAt DateTime @default(now())
+  payments MerchantPayment[]
+  @@unique([merchantId,id])
+  @@unique([merchantId,customerId,checkoutKey])
+  @@index([merchantId,status])
+  @@index([merchantId,customerId])
+}
+model MerchantPayment {
+  id String @id @default(cuid())
+  merchantId String
+  orderId String
+  order MerchantOrder @relation(fields: [merchantId,orderId], references: [merchantId,id])
+  amount Int
+  reference String
+  proof Bytes
+  mime String
+  state String @default("REVIEW")
+  reviewedAt DateTime?
+  reviewerId String?
+  createdAt DateTime @default(now())
+  @@index([merchantId,orderId,state])
+}
+model MerchantSubscription {
+  id String @id @default(cuid())
+  merchantId String
+  merchant Merchant @relation(fields: [merchantId], references: [id])
+  plan String
+  amount Int
+  reference String
+  proof Bytes
+  mime String
+  state String @default("REVIEW")
+  createdAt DateTime @default(now())
+  reviewedAt DateTime?
+  reviewerId String?
+  @@index([merchantId,state])
 }

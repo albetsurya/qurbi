@@ -1,56 +1,34 @@
-# Qurbi — Qurban & Aqiqah
+# Qurbi — SaaS Qurban & Aqiqah
 
-PWA mobile-first untuk memilih hewan, memesan Qurban atau Aqiqah, mencatat peserta
-patungan satu ekor sapi, membayar melalui DOKU Checkout (Non-SNAP), dan melacak pesanan.
-Maskot Qubi dan antarmuka hijau/krim menjadi identitas visual aplikasi.
+**Pilot free-first by ASK Studio.** One deployment, multiple merchant stores, with separate data and direct bank transfers. Original single-store redesign is preserved in `feat/qurbi-modern-commerce` and archived under `legacy/app`; its routes and DOKU/OTP APIs are NOT deployed in the SaaS build.
 
-## Pengembangan
+## MVP
+- Google OAuth; one owner, one merchant, unique store path `/s/<slug>`.
+- Onboarding, editable store information, catalog (Qurban/Aqiqah), stock, checkout, manual deposit and balance, order status, private proof verification.
+- Trial 14 days. Starter Rp49,000/30 days (30 products); Business Rp99,000/30 days (150 products). Manual subscription verification by explicitly configured platform operator at `/platform-admin`. Prices are pilot proposals.
+- Merchant and platform billing separated; no DOKU, WhatsApp OTP, Redis, or paid service required.
+- Archived single-store cart and structured patungan/aqiqah workflow are not part of initial SaaS checkout; notes are free text, single-product reservation only. Multi-staff, multi-branch, automated refunds, custom domain, catered packages and private R2 storage are future milestones.
 
-Next.js 15, React 19, TypeScript, Tailwind CSS 4, Prisma/PostgreSQL, Auth.js,
-Upstash Redis, TanStack Query, Zustand, Zod dan Serwist.
-
+## Local development
 ```sh
 npm ci
 cp .env.example .env
-# Isi kredensial database pengembangan dan layanan sandbox.
-npm run db:migrate
+# Set DATABASE_URL, DIRECT_URL, NEXTAUTH_SECRET, GOOGLE_CLIENT_ID/SECRET, APP_URL.
+npm run db:migrate   # empty development/staging database only
 npm run dev
-```
-
-Opsional, hanya di database pengembangan: `QURBI_ALLOW_DEMO_SEED=true npm run db:seed`.
-Seed berisi data contoh, bukan penawaran asli. Tidak ada OTP yang ditampilkan di
-respons API atau log; gateway WhatsApp harus dikonfigurasi. Google login memerlukan
-kredensial Google OAuth. Role admin harus ditetapkan oleh operator berwenang.
-
-```sh
 npm run typecheck
 npm test
-npm run build
+npm run cf:build
+npm run cf:check
 ```
 
-## Migrasi dan peluncuran
+## Staging on Cloudflare Workers Free
+Next.js + OpenNext, Prisma JS query engine with Neon WebSocket adapter; serialized financial/stock transactions. Deploy only the staging Worker (`qurbi-staging`), using `npm run cf:build && npx wrangler deploy`. Create a distinct free Neon project in Singapore, use pooled URL for request runtime and direct URL for migrations. Do not deploy to production or migrate any existing database without backup and verification.
 
-- Untuk database kosong, jalankan `prisma migrate deploy`.
-- Untuk database lama yang dibuat dengan `db push`, cadangkan data dan bandingkan
-  skema aktual dengan migrasi baseline sebelum menandainya sebagai sudah diterapkan
-  melalui `prisma migrate resolve --applied 20261019000000_baseline`. Jangan lakukan
-  ini tanpa memverifikasi kesetaraan skema. Uji migrasi di salinan staging dahulu.
-- Checkout menggunakan harga dan stok dari database, serta ledger per invoice.
-  Pesanan lama yang tidak memiliki ledger harus direkonsiliasi secara manual.
-- DOKU: konfigurasi callback `/api/doku/webhook`, domain HTTPS, dan kredensial sandbox.
-  Uji pembayaran sukses, callback duplikat, kedaluwarsa, akses pesanan, dan status
-  invoice. Status ambigu dapat diperiksa lewat tombol cek status; jangan membuat
-  invoice baru tanpa rekonsiliasi.
-- DP 30% disiapkan tetapi dinonaktifkan secara default dengan
-  `QURBI_DEPOSIT_ENABLED=false`. Aktifkan hanya sesudah validasi sandbox, aturan
-  pelunasan dan pembatalan/refund disepakati. DP yang sudah diterima tidak otomatis
-  dikembalikan atau membebaskan stok. Belum tersedia refund otomatis.
-- Patungan sapi mencatat sampai tujuh peserta per satu ekor, bukan pembayaran
-  individual dari banyak pembeli. Permintaan porsi/menu Aqiqah merupakan catatan
-  untuk konfirmasi admin, bukan harga katering otomatis.
-- Masukkan foto produk asli, data peternak dan kontak resmi sebelum peluncuran.
-- PWA tidak mengirim ulang checkout otomatis saat offline. Transaksi dan data
-  pribadi memerlukan koneksi aktif.
+Runtime secrets (never commit): `DATABASE_URL`, `NEXTAUTH_SECRET`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `QURBI_ADMIN_EMAIL`, `QURBI_BILLING_BANK`, `QURBI_BILLING_ACCOUNT`, `QURBI_BILLING_HOLDER`. Set `APP_URL` and `AUTH_URL` to the exact HTTPS staging origin. Register Google callback `<origin>/api/auth/callback/google`. Operator is the verified Google email only; no default admin or seeded credential. Billing cannot be submitted until its bank account is available.
 
-CI memeriksa tipe, validasi skema, unit test dan build; ini tidak menggantikan
-pengujian end-to-end terhadap database, Redis, WhatsApp, dan DOKU sandbox.
+## Free-tier guardrails
+Pilot maximum 20 merchant accounts, 100 transfer receipt submissions per merchant per rolling 30 days, 6 per order, 4 subscription submissions per merchant per rolling 30 days, 150 KB per JPEG/PNG. Proofs are stored privately in PostgreSQL; no public URLs. Use R2 when quota and billing enrollment can be safely configured; the pilot DB should be monitored and receipt retention defined before commercial launch. Product photos use optional HTTPS URLs (merchant-owned hosting) or mascot placeholder. Auth-required and API paths must not be cached. No guarantee of zero cost beyond provider quotas. No automatic payment confirmation or refund; merchant must check bank mutation before approval. Stock is manually returned when unpaid order is cancelled by owner. A suspended/expired store cannot accept new orders. Existing orders remain visible to their owners; expired shops may review existing payments.
+
+## Release gate
+Local typecheck, Vitest, Next production build/OpenNext dry run, actual Cloudflare runtime, Neon migrations and cross-merchant end-to-end tests. Google OAuth credentials and operator bank details required for end-to-end paid workflow. Pilot only until runtime, quota, banking and tenant isolation are verified with real test accounts.

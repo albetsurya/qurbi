@@ -1,10 +1,7 @@
 import NextAuth from "next-auth";
-import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import authConfig from "@/auth.config";
 import { prisma } from "@/lib/prisma";
-import { verifyOtp } from "@/lib/otp";
-import { phoneSchema } from "@/lib/validators/auth";
 
 const googleConfigured = Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 
@@ -21,30 +18,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           }),
         ]
       : []),
-    Credentials({
-      id: "whatsapp-otp",
-      name: "WhatsApp OTP",
-      credentials: {
-        phone: { label: "Nomor WhatsApp", type: "text" },
-        code: { label: "Kode OTP", type: "text" },
-      },
-      async authorize(credentials) {
-        const parsed=phoneSchema.safeParse({phone:String(credentials?.phone??"").trim()});
-        const code=String(credentials?.code??"");
-        if(!parsed.success||!/^\d{6}$/.test(code))return null;
-        const phone=parsed.data.phone;
-        const verified=await verifyOtp(phone,code);
-        if(!verified.ok)return null;
-        const user=await prisma.user.upsert({where:{phone},update:{},create:{phone}});
-        return {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          phone: user.phone,
-          role: user.role,
-        };
-      },
-    }),
   ],
   callbacks: {
     // Google OAuth: pastikan ada baris User di DB (email sebagai kunci),

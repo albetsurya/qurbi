@@ -36,6 +36,9 @@
   ],
   "exclude": [
     "node_modules",
-    "qurbanku"
+    "qurbanku",
+    "legacy",
+    ".open-next",
+    ".wrangler"
   ]
 }

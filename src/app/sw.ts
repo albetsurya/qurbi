@@ -19,7 +19,7 @@ const serwist = new Serwist({
   navigationPreload: true,
   fallbacks: { entries: [{url:"/offline",matcher:({request})=>request.mode==="navigate"}] },
   runtimeCaching: [
-    { matcher: ({url,request}) => url.origin===self.location.origin && (url.pathname.startsWith("/api/") || /^\/(akun|pesanan|tagihan|checkout|admin|login|otp|keranjang)(\/|$)/.test(url.pathname) || request.headers.has("RSC")), handler: new NetworkOnly() },
+    { matcher: ({url,request}) => url.origin===self.location.origin && (url.pathname.startsWith("/api/") || /^\/(akun|pesanan|tagihan|checkout|admin|login|otp|keranjang|dashboard|platform-admin|s|masuk)(\/|$)/.test(url.pathname) || request.headers.has("RSC")), handler: new NetworkOnly() },
     {
       matcher: ({ request,url }) => request.mode === "navigate" && url.origin===self.location.origin && (url.pathname==="/" || url.pathname==="/produk" || url.pathname==="/tentang"),
       handler: new NetworkFirst({ cacheName: "qurbi-public-pages-v2", networkTimeoutSeconds: 4 }),
