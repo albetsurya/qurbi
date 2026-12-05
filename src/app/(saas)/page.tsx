@@ -1,7 +1,46 @@
 import Link from "next/link";
+import Icon, { type QurbiIcon } from "@/components/saas/studio-icons";
 import { PLANS } from "@/lib/saas/policy";
-export default function Page(){return <div className="space-y-7">
-<section className="relative isolate overflow-hidden rounded-[28px] bg-[#DCE9CB] px-5 py-8 text-[#183E2D] md:px-10 md:py-16"><div className="absolute -right-10 -bottom-24 -z-10 size-64 rounded-full bg-[#C5D9A6] md:size-96"/><div className="absolute right-8 top-4 -z-10 size-16 rounded-full bg-[#F2CB65]"/><div className="relative z-10 w-[66%] max-w-xl"><p className="text-xs font-bold uppercase tracking-widest">Qurbi untuk bisnis</p><h1 className="mt-3 text-[clamp(1.7rem,5vw,3.7rem)] font-extrabold leading-tight tracking-tight">Kelola niat baik. Tumbuhkan usahamu.</h1><p className="mt-3 text-sm md:text-lg">Toko digital Qurban & Aqiqah milikmu sendiri. Katalog, jadwal, DP dan pelunasan dalam satu tempat.</p><Link href="/dashboard" className="mt-5 inline-flex min-h-11 items-center rounded-full bg-[#183E2D] px-5 text-sm font-bold text-white">Mulai gratis 14 hari →</Link></div><img src="/brand/qubi.svg" alt="Qubi maskot kambing Qurbi" className="pointer-events-none absolute -bottom-1 -right-4 w-[43%] max-w-[380px] md:right-6" /></section>
-<section className="grid gap-3 md:grid-cols-3">{[["Toko digital","Bagikan tautan katalog milikmu kepada pelanggan."],["Pembayaran fleksibel","Transfer langsung ke rekening bisnis, dengan DP dan pelunasan."],["Operasional rapi","Pesanan, jadwal, stok dan bukti pembayaran terpusat."]].map(([t,d])=><article key={t} className="rounded-card bg-surface p-5"><h2 className="font-extrabold text-primary">{t}</h2><p className="mt-1 text-sm text-ink-muted">{d}</p></article>)}</section>
-<section><h2 className="text-2xl font-extrabold">Mulai dari kebutuhanmu</h2><p className="mt-1 text-sm text-ink-muted">Harga pilot, tanpa komisi pembayaran Qurbi. Transfer bank mengikuti biaya bank masing-masing.</p><div className="mt-4 grid gap-3 sm:grid-cols-2">{Object.entries(PLANS).map(([name,plan])=><article key={name} className="rounded-card border border-primary/15 bg-surface p-5"><p className="text-xs font-extrabold tracking-widest text-primary">{name}</p><p className="my-2 text-3xl font-extrabold">Rp{plan.price.toLocaleString("id-ID")}<span className="text-xs font-normal text-ink-muted"> /30 hari</span></p><ul className="space-y-1 text-sm"><li>• 1 toko dengan URL sendiri</li><li>• Hingga {plan.products} produk</li><li>• Katalog, pesanan, DP & pelunasan</li></ul><Link href="/dashboard" className="mt-4 block rounded-full bg-primary py-3 text-center text-sm font-bold text-on-primary">Mulai trial</Link></article>)}</div></section>
-</div>}
+
+const features: { icon: QurbiIcon; title: string; detail: string }[] = [
+  { icon: "store", title: "Punya toko sendiri", detail: "Bagikan satu tautan katalog agar pelanggan bisa melihat pilihan dan memesan." },
+  { icon: "wallet", title: "DP atau bayar penuh", detail: "Pembayaran masuk langsung ke rekening usaha. Kamu yang memverifikasi transfer." },
+  { icon: "calendar", title: "Pesanan lebih rapi", detail: "Cek stok, jadwal, dan pelunasan dari satu dashboard." },
+];
+
+export default function Page() {
+  return <div className="q-home">
+    <section className="q-hero" aria-labelledby="q-home-title">
+      <div className="q-hero-copy">
+        <p className="q-kicker"><span/> Qurban & Aqiqah</p>
+        <h1 id="q-home-title">Niat baik,<br/>lebih dekat<span>.</span></h1>
+        <p className="q-hero-desc">Bikin toko online qurban dan aqiqah milikmu sendiri. Kelola katalog, pesanan, dan DP tanpa pindah aplikasi.</p>
+        <div className="q-hero-actions"><Link className="q-cta" href="/dashboard">Mulai gratis 14 hari <Icon name="arrow"/></Link><Link className="q-subtle-link" href="#layanan">Lihat cara kerja</Link></div>
+      </div>
+      <div className="q-landscape" aria-hidden="true"><div className="q-sun"/><svg className="q-hills" viewBox="0 0 840 400" preserveAspectRatio="none"><path d="M0 302C170 254 240 108 382 133c130 23 199 136 458 97v170H0Z" fill="var(--q-hill-back)"/><path d="M0 350c210-101 306 52 485-37 167-83 232-29 355-84v171H0Z" fill="var(--q-hill-front)"/></svg></div>
+      <img className="q-herd" src="/brand/qurbi-herd.webp" width="960" height="640" alt="Ilustrasi domba, kambing, dan sapi tersenyum" fetchPriority="high"/>
+    </section>
+
+    <section id="layanan" className="q-section" aria-labelledby="q-services-title">
+      <div className="q-section-head"><div><p className="q-eyebrow">Untuk pemilik usaha</p><h2 id="q-services-title">Dari katalog sampai pelunasan</h2></div></div>
+      <div className="q-pathways">
+        <article className="q-path q-path-green"><div><p>01 / LAYANAN</p><h3>Qurban</h3><span>Kelola pilihan hewan dan jadwal.</span></div><span className="q-path-arrow"><Icon name="calendar"/></span></article>
+        <article className="q-path q-path-honey"><div><p>02 / LAYANAN</p><h3>Aqiqah</h3><span>Terima pesanan dan atur tanggal.</span></div><span className="q-path-arrow"><Icon name="bag"/></span></article>
+      </div>
+      <div className="q-feature-grid">{features.map(({icon,title,detail}) => <article className="q-feature" key={title}><span className="q-feature-icon"><Icon name={icon}/></span><div><h3>{title}</h3><p>{detail}</p></div></article>)}</div>
+    </section>
+
+    <section id="paket" className="q-section" aria-labelledby="q-plan-title">
+      <div className="q-section-head"><div><p className="q-eyebrow">Paket pilot</p><h2 id="q-plan-title">Mulai sesuai kebutuhan</h2></div><span className="q-trial">14 hari uji coba gratis</span></div>
+      <p className="q-plan-intro">Qurbi tidak mengambil komisi pembayaran. Transfer mengikuti biaya bank masing-masing.</p>
+      <div className="q-plan-grid">
+        {Object.entries(PLANS).map(([name, plan]) => <article className="q-plan" key={name}>
+          <h3>{name === "STARTER" ? "Starter" : "Business"}</h3>
+          <p className="q-plan-price">Rp{plan.price.toLocaleString("id-ID")}<small> / 30 hari</small></p>
+          <ul><li>1 toko dengan tautan sendiri</li><li>Hingga {plan.products} produk</li><li>Katalog, pesanan, DP dan pelunasan</li></ul>
+          <Link className="q-cta q-cta-outline" href="/dashboard">Mulai uji coba <Icon name="arrow"/></Link>
+        </article>)}
+      </div>
+    </section>
+  </div>;
+}
