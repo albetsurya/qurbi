@@ -3,15 +3,16 @@ import { style } from './style.mjs';
 import { client } from './client.mjs';
 import { mascot, logo } from './assets.mjs';
 import { newPhotos } from './catalog-photos.mjs';
+import { foodPhotos } from './food-photos.mjs';
 import { animalPhotos } from './animal-assets.mjs';
 const routes = new Map([
   ['/style.css',['text/css; charset=utf-8',style]],
   ['/app.js',['text/javascript; charset=utf-8',client]],
   ['/herd.webp',['image/webp',Uint8Array.from(atob(mascot),c=>c.charCodeAt(0))]],
   ['/qubi.svg',['image/svg+xml',logo]],
-  ...Object.entries({...animalPhotos,...newPhotos}).map(([name, data])=>['/'+name+'.webp',['image/webp',Uint8Array.from(atob(data),c=>c.charCodeAt(0))]]),
+  ...Object.entries({...animalPhotos,...newPhotos,...foodPhotos}).map(([name, data])=>['/'+name+'.webp',['image/webp',Uint8Array.from(atob(data),c=>c.charCodeAt(0))]]),
 ]);
-const redirects = new Map([['/qurban/domba','/qurban'],['/qurban/sapi','/qurban'],['/aqiqah/kambing','/aqiqah/aqiqah-masakan']]);
+const redirects = new Map([["/qurban","/catalog"],["/aqiqah","/services/aqiqah"],["/qurban/domba","/catalog"],["/qurban/sapi","/catalog"],["/aqiqah/kambing","/services/aqiqah/aqiqah-masakan"],["/qurban/kambing-kacang","/catalog/kambing-kacang"],["/qurban/kambing-jawa","/catalog/kambing-jawa"],["/qurban/kambing-pe","/catalog/kambing-pe"],["/qurban/kambing-pe-besar","/catalog/kambing-pe-besar"],["/qurban/sapi-lokal","/catalog/sapi-lokal"],["/qurban/sapi-po","/catalog/sapi-po"],["/qurban/sapi-simental","/catalog/sapi-simental"],["/aqiqah/aqiqah-masakan","/services/aqiqah/aqiqah-masakan"],["/aqiqah/aqiqah-nasi-kotak","/services/aqiqah/aqiqah-nasi-kotak"],["/aqiqah/aqiqah-keluarga","/services/aqiqah/aqiqah-keluarga"]]);
 export default { fetch(request) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';

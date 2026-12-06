@@ -7,10 +7,10 @@ export const client=`
   document.querySelector("meta[name=theme-color]").content=root.dataset.theme==="dark"?"#17231c":"#f7f4e7";
   addEventListener("DOMContentLoaded",()=>{
     const theme=document.querySelector("#theme");
-    function apply(mode){root.dataset.theme=mode;theme.setAttribute("aria-pressed",String(mode==="dark"));document.querySelector("meta[name=theme-color]").content=mode==="dark"?"#17231c":"#f7f4e7"}
+    function apply(mode){root.dataset.theme=mode;theme?.setAttribute("aria-pressed",String(mode==="dark"));document.querySelector("meta[name=theme-color]").content=mode==="dark"?"#17231c":"#f7f4e7"}
     apply(root.dataset.theme);
-    theme.hidden=false;
-    theme.addEventListener("click",()=>{const m=root.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("qurbi-catalog-theme",m)}catch{}apply(m)});
+    if(theme)theme.hidden=false;
+    theme?.addEventListener("click",()=>{const m=root.dataset.theme==="dark"?"light":"dark";try{localStorage.setItem("qurbi-catalog-theme",m)}catch{}apply(m)});
     const filters=document.querySelector(".filters");
     if(filters){
       filters.hidden=false;
@@ -29,7 +29,7 @@ export const client=`
       for(const a of document.querySelectorAll("[data-contact]")){
         const b=document.createElement("button");
         b.type="button";b.className=a.className;b.append(...a.childNodes);b.setAttribute("aria-haspopup","dialog");a.replaceWith(b);
-        b.addEventListener("click",()=>{trigger=b;dialog.showModal()});
+        b.addEventListener("click",()=>{trigger=b;const first=dialog.querySelector('[name="handover"][value="delivery"]');if(first)first.checked=true;dialog.showModal()});
       }
       dialog.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>dialog.close()));
       dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close()});

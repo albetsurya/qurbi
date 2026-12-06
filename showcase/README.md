@@ -1,8 +1,5 @@
 # Qurbi public demo catalog
 
-Standalone Cloudflare Worker for the static shop demonstration. The legacy marketplace is unchanged.
+The public Worker demonstrates two product paths: 10 live-animal listings (7 goats and 3 cattle) in /catalog, and three prepared aqiqah packages in /services/aqiqah. Animal prices are per head, without catering; each cooked package illustrates a package including one goat, slaughter, preparation, and the described servings or packaging. The two lists share the Catalog tab and expose an in-list switch without a second top header. Permanent redirects keep prior published URLs reachable.
 
-- Public catalog contains 7 goat-based listings (4 qurban goats, 3 aqiqah packages) and 3 cattle listings. Livestock photographs are generated representations, not documentation or inventory. Eight are original crops from the generated photo sheet; two come from the previous in-house illustration set.
-- Prices are editorial examples, not an observed market-wide average, verified seller quotes, or a promise of inventory. Weights and serving counts are sample specs. Seasonal variation, location, vendor, and delivery materially affect prices.
-- Benchmarks: BAZNAS RI’s Qurban 2026 program (domba/kambing Rp2.45–3.10m, whole cow Rp21m); Maybank 2026’s partner catalog (tier by animal weight, promotional rather than general market rate); Nurul Hayat’s Lamongan offer (from Rp2.05m for prepared food; complete packages vary). The site links these sources on the Info page.
-- The WhatsApp control shows a demo-only dialog. No recipient, chat, payment, order, or user data is collected. No legacy marketplace checkout routes are wired to this worker.
+Figures are sample editorial specs drawing on BAZNAS Qurban 2026, Maybank's partner catalog, and Nurul Hayat's Lamongan aqiqah offering. These are not verified stock, seller quotes, or available services. All animal and finished meal images are generated illustrations. The contact modal lets a visitor try picking delivery or farm collection locally. No phone number, farm address, payment, chat, or order submission is enabled.

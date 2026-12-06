@@ -182,4 +182,53 @@ details .primary{margin:0 .8rem .8rem}
 .chat-inner{padding-bottom:max(1rem,env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:no-preference){.chat-dialog[open]{animation:sheet-enter .19s ease-out}@keyframes sheet-enter{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}}
+/* Browse animals or services without a duplicate page header. */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.no-header{padding-bottom:calc(69px + env(safe-area-inset-bottom))}
+.no-header main.wrap{padding-top:max(.65rem,env(safe-area-inset-top))}
+.section-switch{display:flex;gap:.25rem;padding:.24rem;background:var(--panel);border:1px solid var(--line);border-radius:.95rem;margin-bottom:.72rem}
+.section-switch a{display:grid;place-items:center;flex:1;min-height:44px;padding:.25rem .75rem;border-radius:.7rem;font-size:.88rem;font-weight:730;color:var(--muted)}
+.section-switch a[aria-current]{background:var(--sage);color:var(--accent)}
+.home-row{margin:.86rem 0 0}
+.home-row h2,.home-title h2{margin:0 0 .45rem;font-size:1.03rem}
+.home-title{display:flex;align-items:center;justify-content:space-between;gap:.55rem}
+.home-title a{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;font-size:.76rem;color:var(--accent);font-weight:780;white-space:nowrap}
+.home-title a svg{width:15px;height:15px}
+.home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+.route-tile{display:grid;grid-template-columns:34px minmax(0,1fr) 16px;gap:.45rem;align-items:center;min-height:58px;padding:.43rem .52rem;border:1px solid var(--line);border-radius:.82rem;background:var(--panel)}
+.route-tile .tile-icon{height:34px}
+.route-tile strong,.route-tile small{display:block}
+.route-tile strong{font-size:.9rem}
+.route-tile small{font-size:.72rem;color:var(--muted);margin:.12rem 0 0}
+.route-tile>svg{width:16px;color:var(--accent)}
+.home-items .photo img{aspect-ratio:2.05;object-position:center 42%}
+.home-items{max-width:44rem}
+.inline-service{display:inline-flex;align-items:center;gap:.35rem;min-height:44px;margin-top:.25rem;font-size:.82rem;color:var(--accent);font-weight:720}
+.inline-service svg{width:18px;flex:none}
+.handover-grid{display:grid;gap:.42rem;margin-top:.65rem}
+.handover{display:grid;grid-template-columns:23px 1fr;gap:.5rem;align-items:start;padding:.6rem .65rem;border:1px solid var(--line);border-radius:.75rem;background:var(--panel);scroll-margin-top:75px}
+.handover>svg{color:var(--accent)}
+.handover h3{margin:0;font-size:.87rem}.handover p{font-size:.8rem;color:var(--muted);line-height:1.37;margin:.15rem 0 0}
+.handover-choice{display:flex;gap:.4rem;flex-wrap:wrap;border:0;margin:0;padding:0}
+.handover-choice legend{font-weight:680;font-size:.83rem;padding-bottom:.25rem}
+.handover-choice label{display:flex;align-items:center;gap:.3rem;min-height:44px;padding:.15rem .58rem;border:1px solid var(--line);border-radius:.65rem;font-size:.82rem}
+.handover-choice label:has(:checked){background:var(--sage);border-color:var(--accent)}
+.dock,.no-header .dock{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(min-width:721px){
+.no-header .dock{position:fixed;z-index:8;display:grid;inset:auto 50% 1rem auto;transform:translateX(50%);min-width:290px;background:var(--dock-bg);border:1px solid var(--line);border-radius:1.2rem;box-shadow:0 8px 25px #16251e28}
+.no-header .dock a{display:grid;justify-items:center;gap:.15rem;align-content:center;min-height:55px;padding:.38rem .6rem;font-size:.76rem;color:var(--muted)}
+.no-header .dock a[aria-current]{color:var(--accent);font-weight:800}
+.no-header .dock .nav-icon{display:grid;place-items:center;width:42px;height:25px;border-radius:999px}
+.no-header .dock a[aria-current] .nav-icon{background:var(--sage)}
+}
+@media(max-width:720px){
+.route-tile{grid-template-columns:32px minmax(0,1fr);gap:.4rem}
+.route-tile>svg{display:none}
+.route-tile small{font-size:.68rem}
+.home-row{margin-top:.75rem}
+.home-title a,.home-title h2{margin:0}
+.home-items .photo img{aspect-ratio:2.1}
+.detail .photo img{aspect-ratio:1.66}
+}
+.package-items .photo img,.package-detail .photo img{object-position:center 66%}
 `;

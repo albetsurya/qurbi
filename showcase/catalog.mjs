@@ -1,8 +1,7 @@
-// Illustrative product listings; market references are recorded in README.
-export const products = [
+// Descriptive example data, not live inventory or vendor quotes.
+export const livestock=[
   {
     "id": "kambing-kacang",
-    "group": "qurban",
     "name": "Kambing Kacang",
     "type": "Kambing",
     "image": "kambing-kacang",
@@ -13,7 +12,6 @@ export const products = [
   },
   {
     "id": "kambing-jawa",
-    "group": "qurban",
     "name": "Kambing Jawa",
     "type": "Kambing",
     "image": "kambing-jawa",
@@ -24,7 +22,6 @@ export const products = [
   },
   {
     "id": "kambing-pe",
-    "group": "qurban",
     "name": "Kambing PE",
     "type": "Kambing",
     "image": "kambing-pe",
@@ -35,7 +32,6 @@ export const products = [
   },
   {
     "id": "kambing-pe-besar",
-    "group": "qurban",
     "name": "Kambing PE Besar",
     "type": "Kambing",
     "image": "kambing-pe-besar",
@@ -45,8 +41,37 @@ export const products = [
     "questions": "Konfirmasi hasil timbang dan akses pengiriman ke lokasi serah terima."
   },
   {
+    "id": "kambing-lokal",
+    "name": "Kambing Lokal",
+    "type": "Kambing",
+    "image": "kambing-masakan",
+    "price": 2550000,
+    "measure": "23–26 kg",
+    "lead": "Pilihan kambing lokal berbobot ringkas. Ditampilkan sebagai hewan hidup per ekor, tanpa biaya olah atau kirim.",
+    "questions": "Konfirmasikan umur, kondisi dan bobot timbang terbaru serta minta foto hewan yang tersedia."
+  },
+  {
+    "id": "kambing-harian",
+    "name": "Kambing Lokal Pilihan",
+    "type": "Kambing",
+    "image": "kambing",
+    "price": 2750000,
+    "measure": "25–28 kg",
+    "lead": "Kambing lokal dengan kisaran bobot menengah. Bandingkan bobot aktual dan kondisi hewan sebelum memilih.",
+    "questions": "Periksa bobot, kesehatan, serta pilihan diantar atau diambil sesuai jadwal."
+  },
+  {
+    "id": "kambing-jawa-besar",
+    "name": "Kambing Jawa Besar",
+    "type": "Kambing",
+    "image": "kambing-keluarga",
+    "price": 3100000,
+    "measure": "29–33 kg",
+    "lead": "Pilihan kambing Jawa dalam kelas bobot lebih besar. Harga hanya mencakup hewan per ekor.",
+    "questions": "Pastikan umur dan kondisi hewan, serta konfirmasikan timbang dan transportasi."
+  },
+  {
     "id": "sapi-lokal",
-    "group": "qurban",
     "name": "Sapi Lokal",
     "type": "Sapi",
     "image": "sapi",
@@ -57,7 +82,6 @@ export const products = [
   },
   {
     "id": "sapi-po",
-    "group": "qurban",
     "name": "Sapi Peranakan Ongole",
     "type": "Sapi",
     "image": "sapi-po",
@@ -68,7 +92,6 @@ export const products = [
   },
   {
     "id": "sapi-simental",
-    "group": "qurban",
     "name": "Sapi Simental Silangan",
     "type": "Sapi",
     "image": "sapi-simental",
@@ -76,38 +99,37 @@ export const products = [
     "measure": "380–410 kg",
     "lead": "Kategori besar untuk panitia yang perlu menyiapkan lokasi penerimaan hewan.",
     "questions": "Pastikan bobot aktual, titik bongkar, dan biaya layanan tambahan bila ada."
-  },
+  }
+];
+export const packages=[
   {
     "id": "aqiqah-masakan",
-    "group": "aqiqah",
     "name": "Aqiqah Masakan",
     "type": "Kambing",
-    "image": "kambing-masakan",
+    "image": "paket-masakan",
     "price": 2150000,
     "measure": "±60 porsi gulai",
     "lead": "Paket satu kambing berupa sate dan gulai, tanpa nasi. Pas bila keluarga menyiapkan pelengkap sendiri.",
-    "questions": "Tanyakan perkiraan jumlah tusuk sate, porsi gulai, dan jenis wadah."
+    "questions": "Contoh isi: satu kambing, sembelih, sate dan sekitar 60 porsi gulai dalam wadah besar. Tanpa nasi atau kotak satuan."
   },
   {
     "id": "aqiqah-nasi-kotak",
-    "group": "aqiqah",
     "name": "Aqiqah Nasi Kotak",
     "type": "Kambing",
-    "image": "kambing",
+    "image": "paket-nasi-kotak",
     "price": 3450000,
     "measure": "60 kotak",
     "lead": "Paket satu kambing dengan nasi, olahan kambing, dan lauk pendamping dalam kotak siap dibagikan.",
-    "questions": "Cek isi kotak, pilihan olahan, dan jam pengantaran."
+    "questions": "Contoh isi: satu kambing, sembelih, pengolahan, dan 60 kotak nasi dengan olahan kambing serta lauk pendamping."
   },
   {
     "id": "aqiqah-keluarga",
-    "group": "aqiqah",
     "name": "Aqiqah Keluarga",
     "type": "Kambing",
-    "image": "kambing-keluarga",
+    "image": "paket-keluarga",
     "price": 3850000,
     "measure": "80 kotak",
     "lead": "Paket satu kambing dengan jumlah kotak lebih banyak untuk tamu, tetangga, dan keluarga.",
-    "questions": "Sepakati menu, jumlah akhir, dan ongkir. Harga contoh tidak termasuk ongkir."
+    "questions": "Contoh isi: satu kambing, sembelih, pengolahan, dan 80 kotak nasi dengan olahan kambing serta lauk pendamping. Ongkir terpisah."
   }
 ];
