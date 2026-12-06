@@ -2,17 +2,20 @@ import { pages, render } from './markup.mjs';
 import { style } from './style.mjs';
 import { client } from './client.mjs';
 import { mascot, logo } from './assets.mjs';
+import { newPhotos } from './catalog-photos.mjs';
 import { animalPhotos } from './animal-assets.mjs';
 const routes = new Map([
   ['/style.css',['text/css; charset=utf-8',style]],
   ['/app.js',['text/javascript; charset=utf-8',client]],
   ['/herd.webp',['image/webp',Uint8Array.from(atob(mascot),c=>c.charCodeAt(0))]],
   ['/qubi.svg',['image/svg+xml',logo]],
-  ...Object.entries(animalPhotos).map(([name, data])=>['/'+name+'.webp',['image/webp',Uint8Array.from(atob(data),c=>c.charCodeAt(0))]]),
+  ...Object.entries({...animalPhotos,...newPhotos}).map(([name, data])=>['/'+name+'.webp',['image/webp',Uint8Array.from(atob(data),c=>c.charCodeAt(0))]]),
 ]);
+const redirects = new Map([['/qurban/domba','/qurban'],['/qurban/sapi','/qurban'],['/aqiqah/kambing','/aqiqah/aqiqah-masakan']]);
 export default { fetch(request) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, '') || '/';
+  if (['GET','HEAD'].includes(request.method) && redirects.has(path)) return new Response(null,{status:308,headers:{Location:redirects.get(path)}});
   const page = pages.get(path);
   const production = url.hostname === 'qurbi.askstudio.web.id';
   const item = page ? ['text/html; charset=utf-8', render(page,production)] : routes.get(path);

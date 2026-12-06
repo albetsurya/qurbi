@@ -136,4 +136,50 @@ details .primary{margin:0 .8rem .8rem}
 .info-layout{max-width:42rem}.info-list{margin-top:.65rem}
 .detail .eyebrow{margin-bottom:.24rem}
 @media(max-width:720px){.guide{max-width:none}.guide .tile-icon{width:36px;height:36px}.guide{grid-template-columns:36px minmax(0,1fr) 19px}.screen-title{font-size:.94rem}.detail .contact{margin-top:.52rem}.detail details{margin-top:.52rem}.detail .photo img{aspect-ratio:2.5}.return{min-height:44px}}
+/* Catalogue, buyer timeline and demo contact */
+.catalog .items{grid-template-columns:repeat(4,minmax(0,1fr))}
+.catalog .photo img{aspect-ratio:1.65;object-position:center 43%}
+.detail .photo img{max-height:530px;aspect-ratio:1.18;object-position:center 41%}
+.items .item-copy{display:grid;align-content:start;gap:.3rem}
+.items .item-copy h2{margin:0}
+.item-measure,.market-note{font-size:.72rem;color:var(--muted);font-weight:660}
+.market-note{margin:.15rem 0 .6rem}
+.card-price,.product-price{color:var(--accent);font-weight:820;letter-spacing:-.025em;line-height:1.2}
+.card-price span,.product-price span{color:var(--muted);font-size:.66em;font-weight:640;white-space:nowrap}
+.product-price{font-size:clamp(1.55rem,5.5vw,2.5rem);margin:.35rem 0 .42rem}
+.filters{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .65rem}
+.filters button{min-height:44px;padding:.35rem .75rem;border:1px solid var(--line);color:var(--ink);background:var(--panel);border-radius:1.2rem;font-size:.8rem;font-weight:720}
+.filters button[aria-pressed=true]{background:var(--sage);border-color:var(--accent);color:var(--accent)}
+.timeline-title{font-size:1.29rem;margin:.25rem 0 .55rem}
+.timeline{list-style:none;padding:0;margin:0;border:1px solid var(--line);background:var(--panel);border-radius:.9rem}
+.timeline li{display:grid;grid-template-columns:32px minmax(0,1fr);align-items:start;gap:.58rem;position:relative;padding:.52rem .65rem}
+.timeline li:not(:last-child)::after{content:'';position:absolute;left:calc(.65rem + 15px);top:2.35rem;bottom:-.55rem;width:1px;background:var(--line)}
+.step-num{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;background:var(--sage);color:var(--accent);font-size:.74rem;font-weight:790}
+.timeline h3{font-size:.89rem;margin:0 0 .12rem;line-height:1.25}
+.timeline p,.order-note p{font-size:.79rem;color:var(--muted);line-height:1.38}
+.order-note,.product-action{display:grid;justify-items:start;gap:.28rem;margin-top:.65rem}
+.product-action small{color:var(--muted);font-size:.71rem}
+.contact-btn,.chat-inner .primary{border:0}
+.chat-dialog{width:min(calc(100% - 2rem),27rem);max-height:calc(100% - 2rem);padding:0;border:1px solid var(--line);border-radius:1.25rem;background:var(--panel);color:var(--ink)}
+.chat-dialog::backdrop{background:#122217a1}
+.chat-inner{position:relative;display:grid;gap:.66rem;padding:1rem}
+.chat-inner h2{font-size:1.24rem}.chat-inner p{color:var(--muted);font-size:.9rem}
+.dialog-x{position:absolute;right:.5rem;top:.5rem;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--ink);font-size:1.5rem}
+.sources{margin:0 .8rem .65rem;padding-left:1.1rem;font-size:.78rem;color:var(--accent)}
+.sources a{text-decoration:underline;display:inline-flex;min-height:32px;align-items:center}
+.footer{display:flex;justify-content:space-between;gap:.5rem}
+@media(max-width:950px){.catalog .items{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:720px){
+.catalog .items{grid-template-columns:repeat(2,minmax(0,1fr))}
+.catalog .photo img{aspect-ratio:1.65}
+.detail .photo img{aspect-ratio:1.8}
+.items .item-copy{gap:.23rem}
+.card-price{font-size:.95rem}
+.footer{display:none}
+.product-action .primary,.order-note .primary{width:100%}
+.chat-dialog{margin:auto 0 0;width:100%;max-width:none;border-radius:1.25rem 1.25rem 0 0}
+.screen-title{white-space:normal;overflow:visible;line-height:1.12;text-align:center}
+.chat-inner{padding-bottom:max(1rem,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){.chat-dialog[open]{animation:sheet-enter .19s ease-out}@keyframes sheet-enter{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}}
 `;
