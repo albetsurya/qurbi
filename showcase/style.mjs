@@ -24,11 +24,12 @@ h1,h2,strong{line-height:1.13}
 .theme svg{width:18px;height:18px}
 .theme svg:last-child,[data-theme=dark] .theme svg:first-child{display:none}
 [data-theme=dark] .theme svg:last-child{display:block}
-.screen-title,.dock{display:none}
+.dock{display:none}
+.screen-title{font-size:1.12rem;line-height:1.2;font-weight:770;letter-spacing:-.025em;min-width:0}
 main.wrap{padding:1.3rem 0 1rem;outline:none}
 .hero{display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;min-height:370px;border-radius:1.75rem;background:var(--hero);color:var(--hi)}
 .hero-copy{z-index:1;padding:2rem clamp(1.4rem,4vw,3rem);width:53%}
-.hero h1{font-size:clamp(2.9rem,6vw,5rem);letter-spacing:-.075em;line-height:.92;margin:.5rem 0 .75rem}
+.hero .tagline{font-weight:850;font-size:clamp(2.9rem,6vw,5rem);letter-spacing:-.075em;line-height:.92;margin:.5rem 0 .75rem}
 .hero-copy>p:last-child{color:var(--hm);max-width:25ch}
 .eyebrow{font-size:.7rem;font-weight:810;letter-spacing:.085em;text-transform:uppercase;color:var(--accent)}
 .hero .eyebrow{color:var(--hm)}
@@ -85,7 +86,7 @@ details .primary{margin:0 .8rem .8rem}
   main.wrap{padding:.68rem 0 .5rem}.footer{display:none}
   .hero{min-height:216px;border-radius:1.2rem;align-items:flex-start}
   .hero-copy{padding:1.03rem .85rem .9rem;width:63%}
-  .hero h1{font-size:clamp(2rem,8.65vw,3.6rem);margin:.48rem 0 .5rem}
+  .hero .tagline{font-size:clamp(2rem,8.65vw,3.6rem);margin:.48rem 0 .5rem}
   .hero .eyebrow{font-size:.62rem;letter-spacing:.04em}
   .hero-copy>p:last-child{font-size:.82rem;line-height:1.35;max-width:20ch}
   .herd{width:58%;bottom:0;right:-5%}
@@ -110,4 +111,29 @@ details .primary{margin:0 .8rem .8rem}
 }
 @media(min-width:460px) and (max-width:720px){.hero{min-height:258px}.hero-copy{padding:1.2rem}.herd{right:-1%;width:55%}.choice{grid-template-columns:42px 1fr 20px;padding:.6rem}.choice>svg{display:block}}
 @media(prefers-reduced-motion:no-preference){a,button{transition:background-color .15s,color .15s,border-color .15s}a:active,button:active{opacity:.78}}
+.hero .tagline{line-height:.92}
+.lead{color:var(--muted);font-size:.93rem}
+.section-bar{display:flex;align-items:center;justify-content:space-between;gap:.65rem;min-height:28px}
+.catalog>.lead{margin:.22rem 0 .7rem}
+.count{border:1px solid var(--line);border-radius:20px;padding:.17rem .55rem;color:var(--muted);font-size:.72rem;font-weight:690;white-space:nowrap}
+.guide{display:grid;grid-template-columns:41px minmax(0,1fr) 22px;gap:.65rem;align-items:center;padding:.55rem .65rem;margin-top:.6rem;border:1px solid var(--line);border-radius:.83rem;background:var(--panel);max-width:36rem}
+.guide strong,.guide small{display:block}
+.guide small{font-size:.72rem;color:var(--muted);margin:.18rem 0 0}
+.guide>svg{width:17px;color:var(--accent)}
+.contact{display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;padding:.55rem .65rem;background:var(--sage);border:1px solid var(--line);border-radius:.83rem;margin-top:.65rem}
+.contact-icon{display:grid;place-items:center;width:36px;height:36px;background:var(--panel);color:var(--accent);border-radius:.64rem;flex:none}
+.contact-icon svg{width:18px}
+.contact>div{flex:1;min-width:0}
+.contact strong,.contact div span{display:block}
+.contact strong{font-size:.88rem}
+.contact div span{font-size:.75rem;color:var(--muted);margin-top:.16rem}
+.contact .primary{margin:0}
+.spec-list{list-style:none;padding:0;margin:.55rem 0 0;border:1px solid var(--line);border-radius:.83rem;background:var(--panel)}
+.spec-list li{display:grid;grid-template-columns:17px minmax(0,1fr) auto;align-items:center;gap:.42rem;padding:.38rem .62rem;min-height:36px;font-size:.79rem}
+.spec-list li+li{border-top:1px solid var(--line)}
+.spec-list li svg{width:15px;height:15px;color:var(--accent)}
+.spec-list li span{color:var(--muted)}
+.info-layout{max-width:42rem}.info-list{margin-top:.65rem}
+.detail .eyebrow{margin-bottom:.24rem}
+@media(max-width:720px){.guide{max-width:none}.guide .tile-icon{width:36px;height:36px}.guide{grid-template-columns:36px minmax(0,1fr) 19px}.screen-title{font-size:.94rem}.detail .contact{margin-top:.52rem}.detail details{margin-top:.52rem}.detail .photo img{aspect-ratio:2.5}.return{min-height:44px}}
 `;
