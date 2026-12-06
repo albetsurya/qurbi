@@ -2,12 +2,14 @@ import { html } from './markup.mjs';
 import { style } from './style.mjs';
 import { client } from './client.mjs';
 import { mascot, logo } from './assets.mjs';
+import { animalPhotos } from './animal-assets.mjs';
 const routes = new Map([
   ['/', ['text/html; charset=utf-8', html]],
   ['/style.css',['text/css; charset=utf-8',style]],
   ['/app.js',['text/javascript; charset=utf-8',client]],
   ['/herd.webp',['image/webp',Uint8Array.from(atob(mascot),c=>c.charCodeAt(0))]],
   ['/qubi.svg',['image/svg+xml',logo]],
+  ...Object.entries(animalPhotos).map(([name, data])=>['/'+name+'.webp',['image/webp',Uint8Array.from(atob(data),c=>c.charCodeAt(0))]]),
 ]);
 export default { fetch(request) {
   const item = routes.get(new URL(request.url).pathname);
