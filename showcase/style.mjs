@@ -228,4 +228,9 @@ details .primary{margin:0 .8rem .8rem}
 .detail .photo img{aspect-ratio:1.66}
 }
 .package-items .photo img,.package-detail .photo img{object-position:center 66%}
+
+/* Preserve the full subject on catalog cards and detail pages. */
+.catalog .photo, .detail .photo{background:var(--sage)}
+.catalog .photo img{aspect-ratio:4/3;object-fit:contain;object-position:center;padding:.3rem}
+.detail .photo img{object-fit:contain;object-position:center;padding:.35rem}
 `;
