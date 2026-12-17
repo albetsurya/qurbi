@@ -71,6 +71,20 @@ export const livestock=[
     "questions": "Pastikan umur dan kondisi hewan, serta konfirmasikan timbang dan transportasi."
   },
   {
+    "id": "kambing-boer",
+    "name": "Kambing Boer",
+    "type": "Kambing",
+    "image": "kambing-boer",
+    "price": 3900000,
+    "measure": "38–43 kg",
+    "lead": "Contoh pilihan kambing Boer dengan kelas bobot besar untuk dibandingkan di katalog.",
+    "questions": "Tanyakan bobot timbang, umur, kondisi, dan pilihan pengiriman.",
+    "photoCredit": {
+      "author": "Lazarus000",
+      "source": "https://commons.wikimedia.org/wiki/File:Boer_goat.jpg"
+    }
+  },
+  {
     "id": "sapi-lokal",
     "name": "Sapi Lokal",
     "type": "Sapi",
@@ -79,6 +93,20 @@ export const livestock=[
     "measure": "260–285 kg",
     "lead": "Satu ekor sapi untuk kelompok yang ingin menyiapkan qurban bersama dengan anggaran terukur.",
     "questions": "Harga per ekor, bukan per peserta. Tanyakan biaya kirim dan lokasi serah terima."
+  },
+  {
+    "id": "sapi-bali",
+    "name": "Sapi Bali",
+    "type": "Sapi",
+    "image": "sapi-bali",
+    "price": 21000000,
+    "measure": "275–300 kg",
+    "lead": "Contoh pilihan sapi Bali untuk panitia yang membandingkan kategori bobot.",
+    "questions": "Konfirmasi bobot aktual, umur, biaya kirim, dan titik serah terima.",
+    "photoCredit": {
+      "author": "Cellocotak",
+      "source": "https://commons.wikimedia.org/wiki/File:Bali_Cattle.jpg"
+    }
   },
   {
     "id": "sapi-po",
