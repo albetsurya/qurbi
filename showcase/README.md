@@ -10,3 +10,5 @@ Figures are sample editorial specs drawing on BAZNAS Qurban 2026, Maybank's part
 - [Bali Cattle](https://commons.wikimedia.org/wiki/File:Bali_Cattle.jpg) by Cellocotak.
 
 Both photo assets are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), resized and converted to WebP under the same license. Credits also appear in their product detail pages. Listing prices and weight ranges are illustrative, not seller quotes.
+
+The 10 generated livestock images use a 416 × 312 (4:3) catalog frame. Boer and Bali keep their credited real images.

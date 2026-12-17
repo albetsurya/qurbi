@@ -231,6 +231,6 @@ details .primary{margin:0 .8rem .8rem}
 
 /* Preserve the full subject on catalog cards and detail pages. */
 .catalog .photo, .detail .photo{background:var(--sage)}
-.catalog .photo img{aspect-ratio:4/3;object-fit:contain;object-position:center;padding:.3rem}
+.catalog .photo img{aspect-ratio:4/3;object-fit:contain;object-position:center;padding:0}
 .detail .photo img{object-fit:contain;object-position:center;padding:.35rem}
 `;
