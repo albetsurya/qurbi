@@ -1,0 +1,40 @@
+[
+  {
+    "key": "mattpocock-skills",
+    "url": "https://github.com/mattpocock/skills.git",
+    "commit": "6634aff3416b6cd9cc6ac825ab68349096ff35eb",
+    "profile": "core",
+    "paths": [
+      "skills/engineering/grill-with-docs",
+      "skills/engineering/domain-modeling",
+      "skills/productivity/grill-me",
+      "skills/productivity/grilling"
+    ]
+  },
+  {
+    "key": "jakubkrehel-skills",
+    "url": "https://github.com/jakubkrehel/skills.git",
+    "commit": "2c72762dbc0c87b787ee4ec3e8c9de2579e57c5a",
+    "profile": "web",
+    "paths": [
+      "skills/better-interface",
+      "skills/interface-review",
+      "skills/better-accessibility",
+      "skills/better-layout",
+      "skills/better-writing",
+      "skills/better-typography",
+      "skills/better-colors",
+      "skills/better-ui",
+      "skills/better-motion"
+    ]
+  },
+  {
+    "key": "transitions-dev",
+    "url": "https://github.com/Jakubantalik/transitions.dev.git",
+    "commit": "c9e195088f3d7018d29f859e0e6d1d7d8634355a",
+    "profile": "web",
+    "paths": [
+      "skills/transitions-dev"
+    ]
+  }
+]
